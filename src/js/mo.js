@@ -437,6 +437,31 @@
 		if (!list.some(function (g) { return g && g.title === "庄园"; })) list.unshift(MO.traitGroup());
 	};
 
+	/* 是否已安装 DoL-tv：靠它的核心段落与节目表函数判断 */
+	MO.tvMod = function () {
+		try {
+			const S = window.SugarCube;
+			return !!(S && S.Story && S.Story.has("Watch TV") && typeof window.getProgramsAtTime === "function");
+		} catch (e) {
+			return false;
+		}
+	};
+
+	/* DoL-tv 的 Watch TV 只会返回孤儿院卧室；从庄园进来时换成返回休息室 */
+	MO.fixTvReturn = function () {
+		if (!MO.tvMod()) return;
+		if (V.location !== "avery_mansion") return;
+		const S = window.SugarCube;
+		if (!S || !S.State || S.State.passage !== "Watch TV") return;
+		const root = document.getElementById("passages");
+		if (!root || !root.querySelector) return;
+		const link = root.querySelector("a.link-internal[data-passage='Bedroom']");
+		if (!link) return;
+		const frag = S.Wikifier.wikifyEval("<<link [[返回休息室|Mansion Lounge]]>><</link>>");
+		if (!frag) return;
+		link.parentNode.replaceChild(frag, link);
+	};
+
 	MO.ready = false;
 
 	MO.install = function () {
@@ -590,6 +615,9 @@
 		try {
 			window.jQuery(document).on(":passageinit.manorin", function () {
 				MO.normalize();
+			});
+			window.jQuery(document).on(":passagedisplay.manortv", function () {
+				MO.fixTvReturn();
 			});
 		} catch (e) { /* ignore */ }
 

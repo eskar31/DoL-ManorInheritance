@@ -16,7 +16,7 @@ for name in sorted(os.listdir(os.path.join(ROOT, "src", "twee"))):
 
 boot = {
     "name": "ManorInheritance",
-    "version": "1.1.2",
+    "version": "1.1.4",
     "styleFileList": [],
     "scriptFileList": ["game/ManorInheritance/js/mo.js"],
     "tweeFileList": twee,

@@ -88,9 +88,17 @@
 					<<foodstufficon "orange">> <<link [[摘橙子 (0:20)|Manor Garden Orange]]>><<pass 20>><</link>>
 				<</if>>
 			<<case "lounge">>
-				电视关着。房间角落的钢琴盖擦得很亮。
-				<br>
-				<<icon "piano.png">><<link [[弹奏钢琴 (0:15)|Mansion Lounge Piano]]>><<pass 15>><</link>>
+				<<if MO.dirtOf("lounge") gte 4>>
+					<span class="red">满地垃圾和灰尘，钢琴和电视都没法碰了。</span>
+				<<else>>
+					电视关着。房间角落的钢琴盖擦得很亮。
+					<br>
+					<<icon "piano.png">><<link [[弹奏钢琴 (0:15)|Mansion Lounge Piano]]>><<pass 15>><</link>>
+					<<if MO.tvMod()>>
+						<br>
+						<<icon "tv.png">><<link [[看电视|Watch TV]]>><</link>>
+					<</if>>
+				<</if>>
 		<</switch>>
 		<br>
 		<<if MO.rooms.includes(_room) and MO.dirtOf(_room) gt 0>>
