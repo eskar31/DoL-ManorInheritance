@@ -54,9 +54,41 @@
 				<</if>>
 				<br>
 				<<mo_pool_clothes>>
+			<<case "garage">>
+				<<if $container and $container.garage and $container.garage.tier gte 1>>
+					<<switch $container.garage.tier>>
+						<<case 1>><<icon "tank-small.gif">>
+						<<case 2>><<icon "tank-medium.gif">>
+						<<case 3>><<icon "tank-huge-exotic.gif">>
+					<</switch>>
+					车库角落里安放着你的<<print $container.garage.name>>。
+					<br>
+					<<set _tankLabel to "查看一下" + $container.garage.name + " (0:05)">>
+					<<link _tankLabel "Containers">><<set $phase to "garage">><<set $container.lastLocation to "avery_mansion">><<pass 5>><</link>>
+					<br>
+				<</if>>
 			<<case "study">>
-				满墙的书还留在原处，显然没来得及被搬走。
-				<br><br>
+				这张舒适的实木书桌如今归你使用。
+				<br>
+				<<if $studyBooks is undefined>>
+					<<set $studyBooks to {}>>
+					<<set $studyBooks.rented to "none">>
+					<<set $studyBooks.stolen to "none">>
+				<</if>>
+				<<projectoptions>>
+				<<homeStudyOptions>>
+				满墙的书如今只剩下寥寥几本，不过也足够你用来自学一些知识。
+				<br>
+				<<scienceicon>><<link [[学习科学 (0:20)|Manor Study Read]]>><<set $phase to 1>><<pass 20>><<scienceskill>><</link>><<gscience>>
+				<br>
+				<<mathicon>><<link [[学习数学 (0:20)|Manor Study Read]]>><<set $phase to 2>><<pass 20>><<mathsskill>><</link>><<gmaths>>
+				<br>
+				<<englishicon>><<link [[学习语文 (0:20)|Manor Study Read]]>><<set $phase to 3>><<pass 20>><<englishskill>><</link>><<genglish>>
+				<br>
+				<<historyicon>><<link [[学习历史 (0:20)|Manor Study Read]]>><<set $phase to 4>><<pass 20>><<historyskill>><</link>><<ghistory>>
+				<br>
+				<<mo_weird_book>>
+				<br>
 				<<dooricon "danube">><<link [[书架后的暗门|Mansion Dungeon Enter]]>><</link>>
 			<<case "display">>
 				<<if !$museumAntiques or !$museumAntiques.antiques>>
@@ -232,4 +264,53 @@
 	<<if !$wardrobe_residential_alleys or Number($wardrobe_residential_alleys) lt 1>><<set $wardrobe_residential_alleys to 1>><</if>>
 	<<set $mo_antiques_pending to true>>
 	<<run MO.ensure()>>
+<</widget>>
+
+/* 书房：那本封面有些奇怪的书 */
+<<widget "mo_weird_book">>
+	书架上还摆着一本封面有些奇怪的书。你不确定你能从中学到什么。
+	<br>
+	<<scarleticon>><<link [[翻开那本封面有些奇怪的书 (0:20)|Manor Study Weird Book]]>><<pass 20>><</link>><<note "???" "blue">>
+	<br>
+<</widget>>
+
+/* 宠物店：庄园鱼缸套装 */
+<<widget "mo_garage_tank_shop">>
+	<<if MO.isOwner()>>
+		<<if $container is undefined>><<containersInit>><</if>>
+		<<run MO.initGarageTank()>>
+		<<set _tank to $container.garage>>
+		<<if _tank and _tank.tier lt 3>>
+			<br>
+			__庄园鱼缸：__
+			<br>
+			<<if _tank.tier lt 1>>
+				<<if $money gte 120000>>
+					<<petshopicon "tank medium">><<link [[为庄园购买平价鱼缸套装 £1,200|$passage]]>><<set $boughtItem to "庄园平价鱼缸套装">><</link>>
+					<br>
+				<<else>>
+					你没有能够买下平价鱼缸套装的£1,200。
+					<br>
+				<</if>>
+			<</if>>
+			<<if _tank.tier lt 2>>
+				<<if $money gte 800000>>
+					<<petshopicon "tank large">><<link [[为庄园购买高级鱼缸套装 £8,000|$passage]]>><<set $boughtItem to "庄园高级鱼缸套装">><</link>>
+					<br>
+				<<else>>
+					你没有能够买下高级鱼缸套装的£8,000。
+					<br>
+				<</if>>
+			<</if>>
+			<<if _tank.tier lt 3>>
+				<<if $money gte 3000000>>
+					<<petshopicon "tank huge">><<link [[为庄园购买奢华鱼缸套装 £30,000|$passage]]>><<set $boughtItem to "庄园奢华鱼缸套装">><</link>>
+					<br>
+				<<else>>
+					你没有能够买下奢华鱼缸套装的£30,000。
+					<br>
+				<</if>>
+			<</if>>
+		<</if>>
+	<</if>>
 <</widget>>

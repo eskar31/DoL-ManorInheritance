@@ -49,9 +49,14 @@ def stage():
 def pack(boot_path):
     os.makedirs(OUT, exist_ok=True)
     zip_path = os.path.join(OUT, "ManorInheritance.zip")
-    if os.path.exists(zip_path):
-        os.remove(zip_path)
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    try:
+        zf = zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9)
+    except PermissionError:
+        # Windows 上文件可能被杀软/预览占用：退回备用文件名
+        zip_path = os.path.join(OUT, "ManorInheritance.new.zip")
+        zf = zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED, compresslevel=9)
+        print("warning: ManorInheritance.zip 被占用，已写入", zip_path)
+    with zf as z:
         for base, _dirs, files in os.walk(BUILD):
             for name in sorted(files):
                 full = os.path.join(base, name)

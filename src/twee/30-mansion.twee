@@ -129,6 +129,77 @@
 <<icon "avery-study.png">><<link [[回书房|Mansion Study]]>><</link>>
 <br>
 
+:: Manor Study Read [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_study">><<set $avery_passage to "Mansion Study">><<set $outside to 0>><<effects>>
+<<switch $phase>>
+	<<case 1>>
+		<<wearProp "open science">>
+		你坐在书桌前，翻开一本科学教材，把零散的知识一点点串起来。
+	<<case 2>>
+		<<wearProp "open maths">>
+		你在草稿纸上演算着数学题，偶尔停下来核对教材上的例题。
+	<<case 3>>
+		<<wearProp "open English">>
+		你低声读着课文，把不熟悉的词句记在页边。
+	<<case 4>>
+		<<wearProp "open history">>
+		你翻着历史教材，把年代和事件按顺序理清。
+<</switch>>
+<br><br>
+<<link [[继续|Mansion Study]]>><<set $phase to 0>><</link>>
+
+:: Manor Study Weird Book [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_study">><<set $avery_passage to "Mansion Study">><<set $outside to 0>><<effects>>
+<<set _mood to random(1, 3)>>
+<<set _mind to random(1, 2)>>
+<<set _skills to ["handskill", "oralskill", "feetskill", "bottomskill", "thighskill", "chestskill"]>>
+<<if $player.vaginaExist>><<set _skills.pushUnique("vaginalskill")>><</if>>
+<<if $player.penisExist>><<set _skills.pushUnique("penileskill")>><</if>>
+<<set _skills.pushUnique("analskill")>>
+<<set _skill to _skills.random()>>
+<<set _openers to ["书里的东西", "书中的内容", "书里描述的情节"]>>
+<<if _mood is 1 and random(1, 4) is 1>>
+	<<set _opener to "书页间夹着几张线条露骨的插图">>
+<<else>>
+	<<set _opener to _openers.random()>>
+<</if>>
+<<switch _mood>>
+	<<case 1>>
+		<<set _verb to ["让你面红耳赤", "让你羞赧不已", "让你脸颊发烫", "令你的呼吸变得急促"].random()>>
+	<<case 2>>
+		<<set _verb to ["让你倍感压力", "让你感到不适", "让你越读越不安"].random()>>
+	<<case 3>>
+		<<set _verb to ["让你反胃", "让你感到恶心", "让你想起了某些不好的回忆"].random()>>
+<</switch>>
+<<print _opener + _verb>>。<<switch _mood>>
+	<<case 1>><<arousal 300>><<garousal>>
+	<<case 2>><<stress 6>><<gstress>>
+	<<case 3>><<trauma 2>><<gtrauma>>
+<</switch>>
+<br><br>
+<<if _mind is 1>>
+	<<print ["某种一直被忽视的东西慢慢浮上心头。", "某些从前模糊的事情忽然变得清晰起来。", "有一段你读了两遍才看懂。明白之后，你合上书，盯着桌面看了很久。"].random()>><<awareness 3>><<gawareness>>
+<<else>>
+	<<if _mood is 2>>
+		<<print "你皱着眉往下读。内容让你很不舒服，但某些技巧的细节却意外地留在了脑子里。">>
+	<<else>>
+		<<print ["当你回过神时，你似乎已经记住了那些动作。", "你的身体下意识地模仿起了书中的动作。", "你忍不住在脑海里模拟书中的姿势。"].random()>>
+	<</if>>
+	<<switch _skill>>
+		<<case "handskill">><<handskill 5>><<ghandskill>>
+		<<case "oralskill">><<oralskill 5>><<goralskill>>
+		<<case "feetskill">><<feetskill 5>><<gfeetskill>>
+		<<case "bottomskill">><<bottomskill 5>><<gbottomskill>>
+		<<case "thighskill">><<thighskill 5>><<gthighskill>>
+		<<case "chestskill">><<chestskill 5>><<gchestskill>>
+		<<case "vaginalskill">><<vaginalskill 5>><<gvaginalskill>>
+		<<case "penileskill">><<penileskill 5>><<gpenileskill>>
+		<<case "analskill">><<analskill 5>><<ganalskill>>
+	<</switch>>
+<</if>>
+<br><br>
+<<link [[合上书|Mansion Study]]>><<set $phase to 0>><</link>>
+
 :: Manor Clean [nobr]
 <<set _room to MO.busRoom[$bus]>>
 <<if !$avery_passage>><<set $avery_passage to "Mansion Enter">><</if>>

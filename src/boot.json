@@ -1,6 +1,6 @@
 {
 	"name": "ManorInheritance",
-	"version": "1.1.4",
+	"version": "1.1.6",
 	"styleFileList": [],
 	"scriptFileList": [
 		"game/ManorInheritance/js/mo.js"
@@ -207,6 +207,12 @@
 					"passage": "Mansion Lounge Piano",
 					"findString": "<<set $daily.pianoPlayed++>>",
 					"replace": "<<set $daily.pianoPlayed++>>\n<<if MO.isOwner() and !$statFreeze>>\n\t<<switch _pianoSkill>>\n\t\t<<case 0>><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 80)>><<gstress>>\n\t\t<<case 1>><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 20)>><<gstress>>\n\t\t<<case 2>><<set $stress to Math.max(0, $stress - 10)>><<lstress>>\n\t\t<<case 3>><<set $stress to Math.max(0, $stress - 50)>><<lstress>>\n\t\t<<case 4>>\n\t\t\t<<set $stress to Math.max(0, $stress - 100)>><<lstress>>\n\t\t\t<<set $trauma to Math.max(0, $trauma - 30)>><<ltrauma>>\n\t\t<<case 5>>\n\t\t\t<<set $stress to Math.max(0, $stress - 300)>><<lstress>>\n\t\t\t<<set $trauma to Math.max(0, $trauma - 100)>><<ltrauma>>\n\t\t\t<<set $control to Math.min(Number($controlmax) || 1000, (Number($control) || 0) + 60)>><<gcontrol>>\n\t<</switch>>\n\t<<if Number($handskill) lt 1000>>\n\t\t<<handskill 30>>\n\t\t<br>\n\t\t<span class=\"green\">你对钢琴的掌握更进一步。</span><<ghandskill>>\n\t<</if>>\n<</if>>"
+				},
+				{
+					"_comment1": "宠物店：庄园鱼缸套装条目",
+					"passage": "Pet Shop",
+					"findString": "\t<<getouticon>><<link [[离开|Shopping Centre]]>><</link>>\n<</if>>",
+					"replace": "\t<<mo_garage_tank_shop>>\n\t<<getouticon>><<link [[离开|Shopping Centre]]>><</link>>\n<</if>>"
 				}
 			]
 		}

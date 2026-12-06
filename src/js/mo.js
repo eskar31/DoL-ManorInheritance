@@ -447,6 +447,50 @@
 		}
 	};
 
+	/* ---------- 庄园车库鱼缸 ---------- */
+
+	MO.tankTierOf = function (item) {
+		return { "庄园平价鱼缸套装": 1, "庄园高级鱼缸套装": 2, "庄园奢华鱼缸套装": 3 }[item] || 0;
+	};
+
+	MO.initGarageTank = function () {
+		if (!V.container) return null;
+		if (!V.container.garage) {
+			V.container.garage = {
+				upgrades: { capacity: 0, foodStorage: 0, luxury: 0 },
+				name: "鱼缸",
+				count: 0,
+				maxCount: 0,
+				daysSinceFed: 0,
+				maxDaysWithoutFood: 0,
+				creatures: {},
+				deadCreatures: 0,
+				visited: false,
+				leaveLink: "Mansion Garage",
+				tier: 0,
+			};
+		}
+		if (!Array.isArray(V.container.list)) V.container.list = ["home", "lake"];
+		if (!V.container.list.includes("garage")) V.container.list.push("garage");
+		return V.container.garage;
+	};
+
+	MO.applyGarageTank = function (tier) {
+		const t = MO.initGarageTank();
+		if (!t) return false;
+		t.tier = tier;
+		t.name = ["鱼缸", "平价鱼缸套装", "高级鱼缸套装", "奢华鱼缸套装"][tier];
+		t.upgrades = t.upgrades || {};
+		t.upgrades.capacity = Math.min(3, tier);
+		t.upgrades.foodStorage = 0;
+		t.upgrades.luxury = Math.max(0, tier - 1);
+		t.maxCount = [0, 3, 4, 5][tier];
+		t.maxDaysWithoutFood = [0, 7, 14, 30][tier];
+		if (tier >= 2) t.decorations = tier === 2 ? "Standard Decorations" : "Exotic Decorations";
+		else delete t.decorations;
+		return true;
+	};
+
 	/* DoL-tv 的 Watch TV 只会返回孤儿院卧室；从庄园进来时换成返回休息室 */
 	MO.fixTvReturn = function () {
 		if (!MO.tvMod()) return;
@@ -593,6 +637,29 @@
 			if (!this.output) return false;
 			new S.Wikifier(this.output, "<<run MO.pushTraitGroup(_traitLists)>>");
 		});
+
+		/* 宠物店：庄园鱼缸套装（原 widget 只处理孤儿院鱼缸） */
+		(function () {
+			const mac = S.Macro.get("PetShopBoughtItem");
+			if (!mac || mac.__moWrapped) return;
+			const orig = mac.handler;
+			mac.__moWrapped = true;
+			mac.handler = function () {
+				const tier = MO.tankTierOf(V.boughtItem);
+				if (!tier || !this.output) return orig.apply(this, arguments);
+				const cost = [0, 120000, 800000, 3000000][tier];
+				new S.Wikifier(this.output, '<<money -' + cost + ' "petShop">>');
+				MO.applyGarageTank(tier);
+				delete V.boughtItem;
+				const text = [
+					"",
+					"店员记下地址。第二天，一只装着过滤器和石子的平价鱼缸被送进庄园车库，靠墙安放好了。",
+					"店员记下地址。几天后，一只带标准装饰的高级鱼缸被送进庄园车库，灯光和造景都恰到好处。",
+					"店员记下地址。几天后，一只装饰着异国造景的奢华鱼缸被送进庄园车库，几乎占满了整面墙。",
+				][tier];
+				new S.Wikifier(this.output, "<span class=\"green\">" + text + "</span>");
+			};
+		})();
 
 		/* 以资抵债且未承担罗宾债务时，租金已冻结：日记不再显示催缴条目 */
 		(function () {
