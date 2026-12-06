@@ -1,10 +1,10 @@
 # 庄园继承（Manor Inheritance）
 
-《Degrees of Lewdity》中文版（Lyra 1.0.1a）的同人扩展 Mod。
+《Degrees of Lewdity》中文版的同人扩展 Mod。
 
 摩天大楼事件中，如果你选择自救、或把艾弗里踢下大楼，贝利不会炸掉庄园，而是在事后把地契交到你手里——你可以**继承庄园**，或者把地契卖给贝利**以资抵债**。
 
-> 仅适用于 **DoL 0.5.12.13 + Lyra 1.0.1a**（`com.vrelnir.dol.lyra`）。原版或其他整合包未做适配。
+> 仅适用于 **DoL 0.5.12.13**+**ModLoader-v2.101.1**。其他版本未进行过测试。
 
 ## 特性
 
@@ -18,7 +18,6 @@
 | 项目 | 版本 |
 |---|---|
 | Degrees of Lewdity | 0.5.12.13 |
-| Lyra 中文包 | 1.0.1a（`com.vrelnir.dol.lyra`） |
 | ModLoader | ≥ 2.0.0 |
 | TweeReplacer | ≥ 1.7.0 |
 | ReplacePatcher | ≥ 1.3.0 |
@@ -39,16 +38,7 @@
 
 ### 调试入口
 
-Mod 内置两个调试段落，可跳过前置剧情：
-
-```text
-[[测试：炸楼后上车（坠落）|Manor Test Run 3]]
-[[测试：炸楼后上车（踢下）|Manor Test Run 3 Kicked]]
-```
-
-这两个段落只用于调试，不会出现在正常流程里。
-
-也可以直接用言灵：
+可以直接用言灵跳转到炸楼后继承权事件前：
 
 ```text
 [[测试：炸楼后上车|Skyscraper Run 3][$avery_fate="fallen";$phase=1;$brownFoxRevealed=false;SugarCube.Wikifier.wikifyEval("<<npc Bailey 1>><<npc Robin 2>><<generate3>>")]]
@@ -88,10 +78,10 @@ Mod 内置两个调试段落，可跳过前置剧情：
 - 甜口 / 水果 / 牛奶 → 疲劳恢复
 - 饮料 / 其他菜肴 → 压力恢复
 - 红/白葡萄酒 +120 醉酒；狼菇酒 / 幽灵菇酒 +240 醉酒
-- 带 cummilk “风味自制奶”标记的食物额外 +300 性奋
-- 安装 More Useful Foodstuff 时，由它扣除数量并结算自身效果，本 Mod 再叠加售价增益
+- 安装 DoL-cummilk 风味自制乳时，带 cummilk “风味自制奶”标记的食物额外 +300 性奋
+- 安装 More Useful Foodstuff 更有用的食物时，由它扣除数量并结算自身效果，本 Mod 再叠加售价增益
 
-**花园**：4 块“肥沃的土壤 / 小苗圃”地块（旧存档会自动提升到肥沃），不受罗宾浇水与温室加成。摘橙子不再算偷窃，但仍需护理检定，每天一次。
+**花园**：4 块“肥沃的土壤 / 小苗圃”地块，类似孤儿院花坛的种子圃但不受罗宾浇水与温室加成。摘橙子不再算偷窃，但仍需护理检定，每天一次。
 
 **雇佣打扫**：周末（周六/周日）在孤儿院大厅可花 £1000 雇佣孤儿，清空全部脏乱度，并让接下来 7 天不再增长；孤儿院希望 +1。每 7 天限一次。
 
@@ -113,38 +103,7 @@ Mod 内置两个调试段落，可跳过前置剧情：
 - 已与 **GWLRollBack 0.1.2** 联合测试：0 duplicate passage、0 TweeReplacer 报错。
 - 本 Mod 通过运行时包装 `avery_mansion*` 系列 widget 实现，不改动原版 JS 函数体（仅用 ReplacePatcher 冻结 `passRentTick`）。
 - 已知限制：房间描述中的“艾弗里的”会替换为“庄园的”；贝利的代词沿用游戏内已初始化的设置；文本仅中文。
-
-## 从源码构建
-
-需要 Python 3.9+。
-
-```bash
-# 1) 根据 tools/patches.py 重新生成 src/boot.json
-python tools/make_boot.py
-
-# 2) 打包 Mod（只出 zip，不生成测试用 HTML）
-python tools/build.py --no-html
-
-# 产物：out/ManorInheritance.zip
-```
-
-`tools/build.py` 默认还会把 Mod 内嵌进 `test/www/index.html` 生成测试页面；没有测试环境时加 `--no-html` 即可。
-
-### 目录结构
-
-```text
-src/
-  boot.json                 # Mod 清单（由 tools/make_boot.py 生成）
-  js/mo.js                  # 运行时逻辑：庄园数据、脏乱度、进食、泳装等
-  twee/10-widgets.twee      # 自定义 widget（房间菜单、换装、古董等）
-  twee/20-inheritance.twee  # 继承事件链与文本
-  twee/30-mansion.twee      # 庄园房间与玩法段落
-  twee/40-test.twee         # 调试入口
-tools/
-  make_boot.py              # 由 patches.py 生成 boot.json
-  patches.py                # TweeReplacer / ReplacePatcher 补丁表
-  build.py                  # 打包 Mod zip（可选内嵌测试 HTML）
-```
+``
 
 ## 更新记录
 
