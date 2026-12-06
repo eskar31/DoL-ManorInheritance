@@ -1,0 +1,232 @@
+{
+	"name": "ManorInheritance",
+	"version": "1.1.2",
+	"styleFileList": [],
+	"scriptFileList": [
+		"game/ManorInheritance/js/mo.js"
+	],
+	"tweeFileList": [
+		"game/ManorInheritance/twee/10-widgets.twee",
+		"game/ManorInheritance/twee/20-inheritance.twee",
+		"game/ManorInheritance/twee/30-mansion.twee",
+		"game/ManorInheritance/twee/40-test.twee"
+	],
+	"imgFileList": [],
+	"additionFile": [],
+	"addonPlugin": [
+		{
+			"modName": "ReplacePatcher",
+			"addonName": "ReplacePatcherAddon",
+			"modVersion": "^1.3.0",
+			"params": {
+				"js": [
+					{
+						"_comment1": "以资抵债且未承担罗宾债务时，冻结租金倒计时",
+						"fileName": "time.js",
+						"from": "function passRentTick() {\n\tV.renttime--;",
+						"to": "function passRentTick() {\n\tif (window.MO && MO.rentPaused()) return;\n\tV.renttime--;"
+					}
+				]
+			}
+		},
+		{
+			"modName": "TweeReplacer",
+			"addonName": "TweeReplacerAddon",
+			"modVersion": "^1.7.0",
+			"params": [
+				{
+					"_comment1": "多瑙河街：主人或已失去庄园时调整入口",
+					"passage": "Danube Street",
+					"findString": "\t\t<<if $avery_mansion>>\n\t\t\t<<if $avery_fate is \"fallen\" or $avery_fate is \"kicked\">>",
+					"replace": "\t\t<<if $avery_mansion and !MO.manorGone()>>\n\t\t\t<<if ($avery_fate is \"fallen\" or $avery_fate is \"kicked\") and !MO.isOwner()>>"
+				},
+				{
+					"_comment1": "孤儿院大厅：周末雇佣孤儿打扫庄园",
+					"passage": "Orphanage",
+					"findString": "\t<<gardenicon>><<link [[花园 (0:01)|Garden]]>><<pass 1>><</link>>\n\t<br><br>\n\t<<officeicon>><<link [[贝利办公室 (0:01)|Bailey's Office]]>><<pass 1>><</link>>",
+					"replace": "\t<<if MO.canHireCleaner()>>\n\t\t<<icon \"clothes/feather-duster.png\">><<link [[雇孤儿打扫庄园（£1000）|Manor Hire Cleaners]]>><</link>>\n\t\t<br><br>\n\t<</if>>\n\t<<gardenicon>><<link [[花园 (0:01)|Garden]]>><<pass 1>><</link>>\n\t<br><br>\n\t<<officeicon>><<link [[贝利办公室 (0:01)|Bailey's Office]]>><<pass 1>><</link>>"
+				},
+				{
+					"_comment1": "欠债战斗失败：失去庄园（孤儿院）",
+					"passage": "Rent Fight Finish",
+					"findString": "<<link [[继续|Rent Intro]]>><</link>>",
+					"replace": "<<if MO.canLoseDeed()>><<link [[继续|Manor Deed Lost]]>><<set $mo_deed_lost to true>><</link>><<else>><<link [[继续|Rent Intro]]>><</link>><</if>>"
+				},
+				{
+					"_comment1": "欠债战斗失败：失去庄园（医院）",
+					"passage": "Rent Hospital Fight Finish",
+					"findString": "<<link [[继续|Rent Intro]]>><</link>>",
+					"replace": "<<if MO.canLoseDeed()>><<link [[继续|Manor Deed Lost]]>><<set $mo_deed_lost to true>><</link>><<else>><<link [[继续|Rent Intro]]>><</link>><</if>>"
+				},
+				{
+					"_comment1": "欠债战斗失败：失去庄园（罗宾）",
+					"passage": "Rent Robin Fight Finish",
+					"findString": "<<link [[继续|Rent Intro]]>><<endevent>><<set $phase to 1>><</link>>",
+					"replace": "<<if MO.canLoseDeed()>><<link [[继续|Manor Deed Lost]]>><<set $mo_deed_lost to true>><</link>><<else>><<link [[继续|Rent Intro]]>><<endevent>><<set $phase to 1>><</link>><</if>>"
+				},
+				{
+					"_comment1": "欠债战斗失败：失去庄园（医院+罗宾）",
+					"passage": "Rent Hospital Robin Fight Finish",
+					"findString": "<<link [[继续|Rent Intro]]>><<set $phase to 1>><</link>>",
+					"replace": "<<if MO.canLoseDeed()>><<link [[继续|Manor Deed Lost]]>><<set $mo_deed_lost to true>><</link>><<else>><<link [[继续|Rent Intro]]>><<set $phase to 1>><</link>><</if>>"
+				},
+				{
+					"_comment1": "多瑙河街：主人模式下的庄园入口文字",
+					"passage": "Danube Street",
+					"findString": "\t\t\t<<else>>\n\t\t\t\t<<icon \"front-gate.png\">><<link [[艾弗里的庄园 (0:05)|Mansion Enter]]>><<pass 5>><</link>>",
+					"replace": "\t\t\t<<else>>\n\t\t\t\t<<if MO.isOwner()>>\n\t\t\t\t\t<<icon \"front-gate.png\">><<link [[自己的庄园 (0:05)|Mansion Enter]]>><<pass 5>><</link>>\n\t\t\t\t<<else>>\n\t\t\t\t\t<<icon \"front-gate.png\">><<link [[艾弗里的庄园 (0:05)|Mansion Enter]]>><<pass 5>><</link>>\n\t\t\t\t<</if>>"
+				},
+				{
+					"_comment1": "庄园入口描述",
+					"passage": "Mansion Enter",
+					"findString": "你走上山坡，朝艾弗里的庄园走去。大门随着你的接近嘎吱作响地打开，准许你进入。",
+					"replace": "<<if MO.isOwner()>>你走上山坡，朝自己的庄园走去。大门认出了你，无声地滑开。<<else>>你走上山坡，朝艾弗里的庄园走去。大门随着你的接近嘎吱作响地打开，准许你进入。<</if>>"
+				},
+				{
+					"_comment1": "包裹 Mansion Sleep（主人/坠落分支）",
+					"passage": "Mansion Sleep",
+					"findString": "<<set _autosavehere to true>>\n<<sleep>>",
+					"replace": "<<if MO.isOwner()>><<include \"Manor Sleep\">><<else>>\n<<set _autosavehere to true>>\n<<sleep>>"
+				},
+				{
+					"_comment1": "收尾 Mansion Sleep",
+					"passage": "Mansion Sleep",
+					"findString": "\t<<getouticon>><<link [[起床|Mansion Bedroom]]>><<bedclotheson \"Mansion Bed\">><</link>>\n\t<</if>>\n<</if>>",
+					"replace": "\t<<getouticon>><<link [[起床|Mansion Bedroom]]>><<bedclotheson \"Mansion Bed\">><</link>>\n\t<</if>>\n<</if>>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Mansion Bathe（主人/坠落分支）",
+					"passage": "Mansion Bathe",
+					"findString": "<<effects>>\n<<strip>>\n<<wearProp \"soap\">>\n<<wash>>",
+					"replace": "<<if MO.isOwner()>><<include \"Manor Bath\">><<else>>\n<<effects>>\n<<strip>>\n<<wearProp \"soap\">>\n<<wash>>"
+				},
+				{
+					"_comment1": "收尾 Mansion Bathe",
+					"passage": "Mansion Bathe",
+					"findString": "<<link [[继续|Mansion Bathroom]]>><<clotheson>><</link>>\n<br>",
+					"replace": "<<link [[继续|Mansion Bathroom]]>><<clotheson>><</link>>\n<br>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Bath Finish（主人/坠落分支）",
+					"passage": "Bath Finish",
+					"findString": "<<effects>><<set $location to \"home\">><<set $outside to 0>>",
+					"replace": "<<if MO.isOwner() and $bus is \"avery_bathroom\">><<include \"Manor Bath Finish\">><<else>>\n<<effects>><<set $location to \"home\">><<set $outside to 0>>"
+				},
+				{
+					"_comment1": "收尾 Bath Finish",
+					"passage": "Bath Finish",
+					"findString": "\t\t<<set $wear_upper = $wardrobe.upper.findIndex(x => x.name == \"bathrobe\")>>\n\t\t<<wardrobewear>>\n\t<</link>>\n<</if>>",
+					"replace": "\t\t<<set $wear_upper = $wardrobe.upper.findIndex(x => x.name == \"bathrobe\")>>\n\t\t<<wardrobewear>>\n\t<</link>>\n<</if>>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Mansion Dungeon（主人/坠落分支）",
+					"passage": "Mansion Dungeon",
+					"findString": "<<set $location to \"avery_mansion\">><<set $bus to \"avery_dungeon\">><<set $avery_passage to $passage>><<set $outside to 0>><<effects>><<avery_mansion>>",
+					"replace": "<<if MO.isOwner()>><<include \"Manor Dungeon\">><<else>>\n<<set $location to \"avery_mansion\">><<set $bus to \"avery_dungeon\">><<set $avery_passage to $passage>><<set $outside to 0>><<effects>><<avery_mansion>>"
+				},
+				{
+					"_comment1": "收尾 Mansion Dungeon",
+					"passage": "Mansion Dungeon",
+					"findString": "\t\t<<avery_mansion_dungeon_links>>\n\t\t<<icon \"avery-study.png\">><<link [[回书房|Mansion Study]]>><</link>>\n\t\t<br>\n\t<</if>>\n<</if>>",
+					"replace": "\t\t<<avery_mansion_dungeon_links>>\n\t\t<<icon \"avery-study.png\">><<link [[回书房|Mansion Study]]>><</link>>\n\t\t<br>\n\t<</if>>\n<</if>>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Mansion Passout Pair（主人/坠落分支）",
+					"passage": "Mansion Passout Pair",
+					"findString": "<<set $outside to 0>><<effects>>\n\n<<generate1>><<person1>><<generate2>>",
+					"replace": "<<if MO.isOwner()>><<include \"Manor Passout\">><<else>>\n<<set $outside to 0>><<effects>>\n\n<<generate1>><<person1>><<generate2>>"
+				},
+				{
+					"_comment1": "收尾 Mansion Passout Pair",
+					"passage": "Mansion Passout Pair",
+					"findString": "<<link [[保持沉默|Mansion Passout Pair Silent]]>><</link>>\n<br>",
+					"replace": "<<link [[保持沉默|Mansion Passout Pair Silent]]>><</link>>\n<br>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Skyscraper Run 5（主人/坠落分支）",
+					"passage": "Skyscraper Run 5",
+					"findString": "<<effects>><<set $outside to 0>>\n<<set _robin to statusCheck(\"Robin\")>>",
+					"replace": "<<if $avery_fate is \"fallen\" or $avery_fate is \"kicked\">><<include \"Manor Run 5\">><<else>>\n<<effects>><<set $outside to 0>>\n<<set _robin to statusCheck(\"Robin\")>>"
+				},
+				{
+					"_comment1": "收尾 Skyscraper Run 5",
+					"passage": "Skyscraper Run 5",
+					"findString": "<<link [[保持沉默|Skyscraper Run Robin Silent]]>><</link>>\n<br>",
+					"replace": "<<link [[保持沉默|Skyscraper Run Robin Silent]]>><</link>>\n<br>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Skyscraper Run Robin Ask（主人/坠落分支）",
+					"passage": "Skyscraper Run Robin Ask",
+					"findString": "<<effects>>\n\n<<if $speech_attitude is \"meek\">>",
+					"replace": "<<if $avery_fate is \"fallen\" or $avery_fate is \"kicked\">><<include \"Manor Robin Ask\">><<else>>\n<<effects>>\n\n<<if $speech_attitude is \"meek\">>"
+				},
+				{
+					"_comment1": "收尾 Skyscraper Run Robin Ask",
+					"passage": "Skyscraper Run Robin Ask",
+					"findString": "<<link [[继续|Skyscraper Run 6]]>><</link>>\n<br>",
+					"replace": "<<link [[继续|Skyscraper Run 6]]>><</link>>\n<br>\n<</if>>"
+				},
+				{
+					"_comment1": "包裹 Skyscraper Run Robin Silent（主人/坠落分支）",
+					"passage": "Skyscraper Run Robin Silent",
+					"findString": "<<effects>>\n<<person1>>\n<<if !$wardrobe_residential_alleys>>",
+					"replace": "<<if $avery_fate is \"fallen\" or $avery_fate is \"kicked\">><<include \"Manor Robin Silent\">><<else>>\n<<effects>>\n<<person1>>\n<<if !$wardrobe_residential_alleys>>"
+				},
+				{
+					"_comment1": "收尾 Skyscraper Run Robin Silent",
+					"passage": "Skyscraper Run Robin Silent",
+					"findString": "<<link [[继续|Skyscraper Run 6]]>><</link>>\n<br>",
+					"replace": "<<link [[继续|Skyscraper Run 6]]>><</link>>\n<br>\n<</if>>"
+				},
+				{
+					"_comment1": "摩天楼：坠落/踢下分支改走 Manor Run 4",
+					"passage": "Skyscraper Run 3",
+					"findString": "<<link [[继续|Skyscraper Run 4]]>><</link>>\n<br>",
+					"replace": "<<if $avery_fate is \"fallen\" or $avery_fate is \"kicked\">><<link [[继续|Manor Run 4]]>><</link>><<else>><<link [[继续|Skyscraper Run 4]]>><</link>><</if>>\n<br>"
+				},
+				{
+					"_comment1": "储物柜：取走贝利送来的古董",
+					"passage": "Mansion Wardrobe",
+					"findString": "<<if $wardrobe_residential_alleys gte 2>>\n\t你进入了储物间。",
+					"replace": "<<if $wardrobe_residential_alleys gte 2>>\n\t你进入了储物间。\n\t<<if $mo_antiques_pending>>\n\t\t<<mo_take_antiques>>\n\t\t柜子深处，用布包着的三件古董还靠在柜壁上。\n\t\t<br><br>\n\t<</if>>"
+				},
+				{
+					"_comment1": "泳池：应用待换的泳装（参考 Lake Shore 的 wearoutfit）",
+					"passage": "Mansion Pool",
+					"findString": "<<set $outside to 1>><<effects>><<avery_mansion>>",
+					"replace": "<<set $outside to 1>><<effects>><<wearoutfit>><<avery_mansion>>"
+				},
+				{
+					"_comment1": "储物柜引入文本：领取贝利送来的古董",
+					"passage": "Residential Mansion Wardrobe Intro",
+					"findString": "<<set $blackmoney += 500>>",
+					"replace": "<<set $blackmoney += 500>>\n<<if $mo_antiques_pending>>\n\t<<mo_take_antiques>>\n\t柜子深处的三件古董——金匕首、金护身符和金面具——也靠在柜壁上。\n\t<br><br>\n<</if>>"
+				},
+				{
+					"_comment1": "庄园主人：弹钢琴的状态效果",
+					"passage": "Mansion Lounge Piano",
+					"findString": "<<set $daily.pianoPlayed++>>",
+					"replace": "<<set $daily.pianoPlayed++>>\n<<if MO.isOwner() and !$statFreeze>>\n\t<<switch _pianoSkill>>\n\t\t<<case 0>><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 80)>><<gstress>>\n\t\t<<case 1>><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 20)>><<gstress>>\n\t\t<<case 2>><<set $stress to Math.max(0, $stress - 10)>><<lstress>>\n\t\t<<case 3>><<set $stress to Math.max(0, $stress - 50)>><<lstress>>\n\t\t<<case 4>>\n\t\t\t<<set $stress to Math.max(0, $stress - 100)>><<lstress>>\n\t\t\t<<set $trauma to Math.max(0, $trauma - 30)>><<ltrauma>>\n\t\t<<case 5>>\n\t\t\t<<set $stress to Math.max(0, $stress - 300)>><<lstress>>\n\t\t\t<<set $trauma to Math.max(0, $trauma - 100)>><<ltrauma>>\n\t\t\t<<set $control to Math.min(Number($controlmax) || 1000, (Number($control) || 0) + 60)>><<gcontrol>>\n\t<</switch>>\n\t<<if Number($handskill) lt 1000>>\n\t\t<<handskill 30>>\n\t\t<br>\n\t\t<span class=\"green\">你对钢琴的掌握更进了一步（手部技巧 +3%）。</span><<ghandskill>>\n\t<</if>>\n<</if>>"
+				}
+			]
+		}
+	],
+	"dependenceInfo": [
+		{
+			"modName": "ModLoader",
+			"version": ">=2.0.0"
+		},
+		{
+			"modName": "GameVersion",
+			"version": ">=0.5.12"
+		},
+		{
+			"modName": "TweeReplacer",
+			"version": ">=1.7.0"
+		},
+		{
+			"modName": "ReplacePatcher",
+			"version": ">=1.3.0"
+		}
+	]
+}

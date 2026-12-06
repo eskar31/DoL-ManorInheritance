@@ -1,0 +1,227 @@
+:: Widgets Manor [widget nobr]
+/* 庄园主人模式下，各房间的可用行动。由 avery_mansion_contents 的 dismissed 分支调用。 */
+<<widget "mo_room">>
+	<<set _room to MO.busRoom[$bus]>>
+	<<if _room>>
+		<<mo_dirt_enter _room>>
+		<br>
+		<<switch _room>>
+			<<case "kitchen">>
+				<<if MO.dirtOf("kitchen") gte 4>>
+					<span class="red">厨房脏得下不去手，今天别想做饭了。</span>
+				<<else>>
+					<<if MO.dirtOf("kitchen") gt 2>>
+						厨房的脏乱让每一道菜都要多花十分钟。
+						<br><br>
+					<</if>>
+					<<kitchenDisplay>>
+				<</if>>
+			<<case "dining">>
+				<<icon "avery-dining.png">><<link [[享用随身携带的食物|Manor Dining Eat]]>><</link>>
+				<br>
+			<<case "bedroom">>
+				<<if MO.dirtOf("bedroom") gte 3>>
+					<span class="purple">床单有股怪味，你不太想钻进被窝。</span>
+					<br>
+				<</if>>
+				<<icon "avery-bedroom.png">><<link [[脱掉衣服上床|Mansion Bed]]>><<undressSleep "Mansion Bed">><</link>>
+				<br>
+				<<listsleepoutfits "Mansion Bed">>
+				<br>
+				衣服都放在步入式衣帽间里。<<link [[衣帽间|Mansion Wardrobe]]>><</link>>
+				<br>
+				<<mirroricon "home">><<link [[镜子|Mansion Mirror]]>><</link>>
+				<br>
+			<<case "bathroom">>
+				<<if MO.dirtOf("bathroom") gte 4>>
+					<span class="red">浴缸和盥洗盆都脏得没法用了。</span>
+				<<else>>
+					<<if pcAreArmsBound("both")>>
+						<<bathroomicon "bath">><<link [[穿着衣服洗澡 (0:30)|Mansion Bathe]]>><<water>><<pass 30>><<stress -6>><<set $hygiene to 0>><</link>><<lstress>>
+					<<else>>
+						<<bathroomicon "bath">><<link [[洗澡 (0:30)|Mansion Bathe]]>><<strip>><<pass 30>><<stress -6>><<set $hygiene to 0>><</link>><<lstress>>
+					<</if>>
+					<br>
+					<<personalUpkeep>>
+					<br>
+					<<pregnancyTest "Mansion Bathroom">>
+				<</if>>
+			<<case "pool">>
+				<<if MO.dirtOf("pool") gte 4>>
+					<span class="red">池水浑浊得看不见底，你不想下去。</span>
+				<<else>>
+					<<swimicon "dive">><<link [[潜水|Mansion Pool Dive]]>><</link>>
+				<</if>>
+				<br>
+				<<mo_pool_clothes>>
+			<<case "study">>
+				满墙的书还留在原处，显然没来得及被搬走。
+				<br><br>
+				<<dooricon "danube">><<link [[书架后的暗门|Mansion Dungeon Enter]]>><</link>>
+			<<case "display">>
+				<<if !$museumAntiques or !$museumAntiques.antiques>>
+					<<set $museumAntiques to $museumAntiques or {}>>
+					<<set $museumAntiques.antiques to $museumAntiques.antiques or {}>>
+				<</if>>
+				<<if $museumAntiques.antiques.antiquegolddagger is "notFound">>
+					<<link [[拿走金匕首|Mansion Display Steal Dagger]]>><<set $antiquemoney += 4000>><<museumAntiqueStatus "antiquegolddagger" "found">><</link>>
+					<br>
+				<</if>>
+				<<if $museumAntiques.antiques.antiquegoldamulet is "notFound">>
+					<<link [[拿走金护身符|Mansion Display Steal Amulet]]>><<set $antiquemoney += 4000>><<museumAntiqueStatus "antiquegoldamulet" "found">><</link>>
+					<br>
+				<</if>>
+				<<if $museumAntiques.antiques.antiquegoldmask is "notFound">>
+					<<link [[拿走金面具|Mansion Display Steal Mask]]>><<set $antiquemoney += 12000>><<museumAntiqueStatus "antiquegoldmask" "found">><</link>>
+					<br>
+				<</if>>
+				<<if $museumAntiques.antiques.antiquegolddagger isnot "notFound" and $museumAntiques.antiques.antiquegoldamulet isnot "notFound" and $museumAntiques.antiques.antiquegoldmask isnot "notFound">>
+					展柜空空如也，只剩下几个天鹅绒垫子。
+				<</if>>
+			<<case "garden">>
+				<<if !$plots.manor_garden>>
+					<<plots_init manor_garden 4 earth 3 small>>
+				<</if>>
+				<<display_plot "manor_garden">>
+				<<if !$daily.avery.oranges>>
+					<br>
+					<<foodstufficon "orange">> <<link [[摘橙子 (0:20)|Manor Garden Orange]]>><<pass 20>><</link>>
+				<</if>>
+			<<case "lounge">>
+				电视关着。房间角落的钢琴盖擦得很亮。
+				<br>
+				<<icon "piano.png">><<link [[弹奏钢琴 (0:15)|Mansion Lounge Piano]]>><<pass 15>><</link>>
+		<</switch>>
+		<br>
+		<<if MO.rooms.includes(_room) and MO.dirtOf(_room) gt 0>>
+			<<set _moClean to MO.cleanTime(_room)>>
+			<<set _moCleanLabel to "打扫 (0:" + ("0" + _moClean).slice(-2) + ")">>
+			<<icon "clothes/feather-duster.png">><<link _moCleanLabel "Manor Clean">><<pass _moClean>><</link>>
+		<</if>>
+	<</if>>
+<</widget>>
+
+/* 泳池换衣：参考森林湖泊的 lakeclothes。
+   列出玩家衣柜里标记为泳装的套装；换下来的衣服存放在池边（manor_pool），可一键换回。 */
+<<widget "mo_pool_clothes">>
+	<<if MO.isOwner() and !$possessed and $bus is "avery_pool">>
+		<<storeon "manor_pool" "check">>
+		<<if _store_check is 1>>
+			你的衣服整齐地叠放在池边的躺椅上。
+			<br>
+			<<dressasyouwereicon>><<link [[换回原来的衣服|$passage]]>><<storeload "manor_pool">><<set $eventskip to 1>><</link>>
+			<br><br>
+		<<else>>
+			<<set _mo_outfits to MO.swimOutfits()>>
+			<<if _mo_outfits.length gt 0>>
+				<<for _mo_o range _mo_outfits>>
+					<<capture _mo_o>>
+						<<link [["换上"+_mo_o.name|$passage]]>>
+							<<storesave "manor_pool">>
+							<<set $wardrobe_location to _mo_o.wardrobe>>
+							<<set $storeLocation to _mo_o.wardrobe>>
+							<<set $wear_outfit to _mo_o.index>>
+							<<set $eventskip to 1>>
+						<</link>>
+						<br>
+					<</capture>>
+				<</for>>
+				<br>
+			<<else>>
+				<span class="blue">你的衣柜里没有标记为泳装的套装。</span>
+				<br><br>
+			<</if>>
+		<</if>>
+	<</if>>
+<</widget>>
+
+/* 进入房间时的压力结算，每个房间每天一次（车库、书房不属于原版需要打扫的地点） */
+<<widget "mo_dirt_enter">>
+	<<if MO.rooms.includes(_args[0])>>
+		<<run MO.tick()>>
+		<<if MO.firstEnterToday(_args[0])>>
+			<<set _d to MO.dirtOf(_args[0])>>
+			<<switch _d>>
+				<<case 0>>
+					<span class="green">这里一尘不染，你放松了一些。</span><<set $stress to Math.max(0, $stress - 50)>><<lstress>>
+				<<case 1>>
+					<span class="blue">房间还算整洁。</span><<set $stress to Math.max(0, $stress - 20)>><<lstress>>
+				<<case 2>>
+				<<case 3>>
+					<span class="purple">灰尘和杂物让你有些烦躁。</span><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 30)>><<gstress>>
+				<<case 4>>
+					<span class="red">这里已经脏乱得让人待不下去了。</span><<set $stress to Math.min(Number($stressmax) || 10000, $stress + 80)>><<gstress>>
+			<</switch>>
+			<<run MO.markEntered(_args[0])>>
+		<</if>>
+	<</if>>
+<</widget>>
+
+/* 餐厅进食 */
+<<widget "mo_eat">>
+	<<set _id to _args[0]>>
+	<<set _res to MO.eatFood(_id)>>
+	<<if _res and _res.ok>>
+		你吃掉了<<print MO.foodName(_id)>>。<<print MO.foodBuffText(_id)>>
+		<<if _res.message>>
+			<br><br><<= _res.message>>
+		<</if>>
+	<<else>>
+		<<if _res and _res.message>><<= _res.message>><<else>>你现在吃不下这个。<</if>>
+	<</if>>
+<</widget>>
+
+/* 接收展示厅里尚未被偷走的古董（在储物柜第一次打开时调用） */
+<<widget "mo_take_antiques">>
+	<<if $mo_antiques_pending>>
+		<<set $mo_antiques_pending to false>>
+		<<if $museumAntiques and $museumAntiques.antiques>>
+			<<if $museumAntiques.antiques.antiquegolddagger is "notFound">>
+				<<museumAntiqueStatus "antiquegolddagger" "found">><<wearProp "antique gold dagger">><<set $antiquemoney += 4000>>
+			<</if>>
+			<<if $museumAntiques.antiques.antiquegoldamulet is "notFound">>
+				<<museumAntiqueStatus "antiquegoldamulet" "found">><<wearProp "antique gold amulet">><<set $antiquemoney += 4000>>
+			<</if>>
+			<<if $museumAntiques.antiques.antiquegoldmask is "notFound">>
+				<<museumAntiqueStatus "antiquegoldmask" "found">><<wearProp "antique gold mask">><<set $antiquemoney += 12000>>
+			<</if>>
+		<</if>>
+		<<unset $avery_antiques>>
+	<</if>>
+<</widget>>
+
+/* 继承庄园 */
+<<widget "mo_grant_own">>
+	<<set $mo_state to "own">>
+	<<set $mo_deed_lost to false>>
+	<<run MO.ensureMansion()>>
+	<<run MO.initOwned()>>
+	<<if !$plots.manor_garden>><<plots_init manor_garden 4 earth 3 small>><</if>>
+<</widget>>
+
+/* 用地契抵债 */
+<<widget "mo_grant_sell">>
+	<<run MO.pacifyMansion()>>
+	<<set $mo_state to "bailey">>
+	<<if !$wardrobe_residential_alleys or Number($wardrobe_residential_alleys) lt 1>><<set $wardrobe_residential_alleys to 1>><</if>>
+	<<if Number($robinpaid) is 1>>
+		<<set $rentmoney to [10000,30000,50000,70000,100000,150000,200000][Math.clamp($rentstage,1,6)]>>
+		<<rentmod>>
+	<</if>>
+	<<set $mo_antiques_pending to true>>
+	<<if Number($robinpaid) isnot 1>>
+		<<set $renttime to 7>>
+	<</if>>
+	<<run MO.ensure()>>
+<</widget>>
+
+/* 失去庄园（欠债战斗失败，地契被收回） */
+<<widget "mo_lose_deed">>
+	<<run MO.pacifyMansion()>>
+	<<set $mo_state to "lost">>
+	<<set $mo_deed_lost to true>>
+	<<set $money += 10000>>
+	<<if !$wardrobe_residential_alleys or Number($wardrobe_residential_alleys) lt 1>><<set $wardrobe_residential_alleys to 1>><</if>>
+	<<set $mo_antiques_pending to true>>
+	<<run MO.ensure()>>
+<</widget>>

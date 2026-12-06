@@ -1,0 +1,20 @@
+:: Manor Test Run 3 [nobr]
+/* 测试用入口：模拟“炸楼后上贝利的车”（艾弗里坠落），直接进入 Skyscraper Run 3。
+   不参与正常剧情，只给调试/言灵使用。 */
+<<set $avery_fate to "fallen">>
+<<if C.npc.Avery>><<set C.npc.Avery.state to "dismissed">><</if>>
+<<if !$avery_mansion>><<avery_mansion_init>><</if>>
+<<if C.npc.Robin>><<set C.npc.Robin.init to 1>><</if>>
+<<npc "Bailey" 1>><<npc "Robin" 2>><<generate3>>
+<<person1>><<person2>><<person3>>
+<<include "Skyscraper Run 3">>
+
+:: Manor Test Run 3 Kicked [nobr]
+/* 测试用入口：同上，但艾弗里是被玩家踢下楼的（$avery_fate = "kicked"）。 */
+<<set $avery_fate to "kicked">>
+<<if C.npc.Avery>><<set C.npc.Avery.state to "dismissed">><</if>>
+<<if !$avery_mansion>><<avery_mansion_init>><</if>>
+<<if C.npc.Robin>><<set C.npc.Robin.init to 1>><</if>>
+<<npc "Bailey" 1>><<npc "Robin" 2>><<generate3>>
+<<person1>><<person2>><<person3>>
+<<include "Skyscraper Run 3">>

@@ -1,0 +1,181 @@
+:: Manor Run 4 [nobr]
+	<<person1>>
+	贝利从车里下来，示意
+	<<if $brownFoxRevealed and !$avery_mansion.fox.nobody>>
+		你、罗宾和<<say_brown_fox>>
+	<<else>>
+		你和罗宾
+	<</if>>
+	也跟着下车。院子里停着几辆车，<<his>>的手下正把一箱箱东西往后备箱里塞，没有人靠近庄园主楼，仿佛那栋房子已经不属于任何人。
+	<br><br>
+
+	一个手下小跑过来，在贝利耳边低声说了几句。贝利点点头，朝主楼的方向看了一眼。
+	<br><br>
+
+	“艾弗里自作自受。”<<He>>说，语气里听不出多少情绪。“剩下的东西我会处理。”
+	<br><br>
+
+	<<He>>朝你招了招手。“上车。这里没你的事了。”
+	<br><br>
+
+	<<link [[上车|Skyscraper Run 5]]>><</link>>
+	<br>
+
+:: Manor Run 5 [nobr]
+<<effects>><<set $outside to 0>>
+<<set _robin to statusCheck("Robin")>>
+<<person2>>
+你钻进贝利的车里。罗宾想跟着上车，贝利却抓住了<<his>>的肩膀。“你受伤了。”罗宾看了看自己的胳膊，仿佛才刚意识到这件事。
+<br><br>
+罗宾犹豫了一下，似乎想争辩，但<<he>>还是点了点头。
+<<if _robin.trauma gte 20>>
+	<<He>>最后看了你一眼，然后转身离开。
+<<else>>
+	<<He>>对你露出安抚的微笑，随后转身离去。
+<</if>>
+<br><br>
+
+<<if $brownFoxRevealed>>
+	<<if $avery_mansion.fox.nobody>>
+		<<printNobody>>坐在附近的树下，望着庄园。
+	<<else>>
+		<<say_brown_fox "cap">>在附近的树旁坐下，望着庄园。
+	<</if>>
+	<br><br>
+<</if>>
+
+打手们钻进其他车辆，贝利则坐进了<<person1>><<hers>>的车。"干得好，"<<he>>说道。<<He>>手握方向盘，目送其他人驾车离去。<<Hes>>显得从容不迫。
+<br><br>
+
+<<link [["问" + $NPCList[0].pronouns.he + "为什么要派罗宾进摩天大楼"|Skyscraper Run Robin Ask]]>><</link>>
+<br>
+<<link [[保持沉默|Skyscraper Run Robin Silent]]>><</link>>
+<br>
+
+:: Manor Robin Ask [nobr]
+<<effects>>
+
+<<if $speech_attitude is "meek">>
+	"罗宾非常勇敢，"你说道，"换作是你本可以更安全的。"
+<<elseif $speech_attitude is "bratty">>
+	“你干嘛让罗宾进那栋着火的楼？”你质问道，“自己怂得不敢去？”
+<<else>>
+	“你为什么要让罗宾进那栋着火的楼？”你问道，“太危险了。”
+<</if>>
+<br><br>
+<<person2>>
+"是<<he>>坚持要去的，"贝利说道，"我本来可以拦住<<him>>，但肾上腺素对<<him>>有好处。"
+
+<<person1>>
+<<gglove>><<npcincr Bailey love 3>>
+<br><br>
+
+贝利发动了引擎，驶向林荫大道。
+<br><br>
+
+<<link [[继续|Manor Inheritance]]>><</link>>
+<br>
+
+:: Manor Robin Silent [nobr]
+<<effects>>
+<<person1>>
+贝利发动了引擎，驶向林荫大道。
+<<gglove>><<npcincr Bailey love 3>>
+<br><br>
+
+<<link [[继续|Manor Inheritance]]>><</link>>
+<br>
+
+:: Manor Inheritance [nobr]
+<<set $location to "town">><<set $bus to "danube">><<effects>>
+<<npc Bailey>><<person1>>
+贝利没有把车开向孤儿院。<<He>>拐进一条僻静的侧街，把车停在路灯照不到的阴影里，然后熄了火。
+<br><br>
+
+“艾弗里倒算得上死得其所。”<<He>>说，语气平淡得像在谈论天气。“不过，<<nnpc_he "Avery">>倒是留下了一笔不菲的遗产。”
+<br><br>
+
+<<He>>从座椅旁拿起一个牛皮纸袋，抽出几张盖着印章的文件。
+<br><br>
+
+“按法律，你作为艾弗里生前的性伴侣，有权分得属于自己的一份。”<<He>>把文件在你面前晃了晃。“艾弗里的大部分资产都已经提前被各方瓜分完毕了。现金、珠宝、账户存款、车子，甚至办公室里的钢笔。但庄园的地契不一样——手续繁杂，不好通过法律之外的手段侵夺。”
+<br><br>
+
+<<He>>停顿了一下，看着你。
+<br><br>
+
+“这是你应得的。”
+<br><br>
+
+<<if $avery_fate is "kicked">>
+	<<He>>没有提你是怎么把艾弗里踢下高楼的。<<Hes>>似乎并不在意。
+<<else>>
+	<<He>>没有提你松开手的那一刻。<<Hes>>似乎并不在意。
+<</if>>
+<br><br>
+
+“签了它，庄园就是你的。或者，”<<He>>把另一份文件推到你面前，“把它卖给我，抵掉你欠我的那笔账。”
+<br><br>
+
+“我不认为你有一个人打理一座庄园的本事。”<<He>>靠回座椅，语气里带着毫不掩饰的轻蔑。“也许这座宅邸的价值足够偿还我过去这些年在你身上的投入。谁知道呢？说不定我只是因为那个令人厌恶的商人的死感到高兴而误判了价值——可能下次我就不会这么认为了。”
+<br><br>
+
+<<link [[把地契卖给贝利，以资抵债|Manor Inheritance Papers]]>><<set $mo_choice to "sell">><</link>>
+<br>
+<<link [[继承庄园|Manor Inheritance Papers]]>><<set $mo_choice to "keep">><</link>>
+<br>
+
+:: Manor Inheritance Papers [nobr]
+<<set $location to "town">><<effects>><<pass 120>>
+<<npc Bailey>><<person1>>
+贝利把车停在警局门口，带着你穿过一排排日光灯惨白的走廊。手续比想象中更繁琐：签字、按手印、等待，再签字。柜台后的警员偶尔抬头看你一眼，又低下头去，仿佛早已习惯了这种事。
+<br><br>
+
+两个小时后，最后一份文件被盖上印章。
+<br><br>
+
+<<if $mo_choice is "sell">>
+	<<mo_grant_sell>>
+	“从现在起，你不再欠我一分钱。”<<He>>把庄园的地契收进外套内袋。“至于罗宾的那份，你自己想办法。”
+	<br><br>
+
+	<<He>>朝门外走去，走到一半又停下。“你的东西已经搬到孤儿院后面的储物间了，22 号柜。”一把钥匙被扔到你脚边。“展示厅里剩下的那些古董，我也让人一并送过去了。就当是给你的临别礼物。”
+	<br><br>
+
+	<<He>>没有再回头。
+	<br><br>
+
+	<<link [[回孤儿院|Orphanage]]>><<endevent>><</link>>
+<<else>>
+	<<mo_grant_own>>
+	“恭喜你，庄园主。”<<He>>把一串沉甸甸的钥匙放在你手里，语气里听不出是讥讽还是别的什么。“别把事情搞砸了。”
+	<br><br>
+
+	<<He>>替你推开警局的门。午后的阳光落在台阶上。
+	<br><br>
+
+	<<link [[回庄园|Mansion Enter]]>><<endevent>><</link>>
+<</if>>
+<br>
+
+:: Manor Deed Lost [nobr]
+<<set $location to "town">><<effects>><<pass 120>>
+<<npc Bailey>><<person1>>
+你醒来时，后脑勺还在隐隐作痛。你躺在一张硬邦邦的长椅上，头顶是警局走廊里惨白的日光灯。贝利坐在旁边，手里翻着一叠文件。
+<br><br>
+
+“你欠我的钱，加上利息，再加上这次让我亲自跑一趟的麻烦。”<<He>>没有抬头。“庄园归我了。手续我已经办好了。”
+<br><br>
+
+<<He>>把一张支票塞进你手里。“一万块。别误会，这不是补偿。只是让你闭嘴的价格。”
+<br><br>
+
+<<mo_lose_deed>>
+“你的东西已经搬到孤儿院后面的储物间了，22 号柜。”<<He>>站起身，理了理外套。“展示厅里剩下的古董也一并给你。拿好，然后从我眼前消失。”
+<br><br>
+
+你攥着那张支票，看着<<him>>走远。
+<br><br>
+
+<<link [[离开警局|Orphanage]]>><<endevent>><</link>>
+<br>
