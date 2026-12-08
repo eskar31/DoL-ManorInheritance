@@ -173,6 +173,7 @@
 			dining: 0, garden: 0, study: 0, garage: 0,
 			jobs: [], schedule: "away", state: "normal", days: 0, days_absent: 0, walk_cycle: 0,
 			display_antiques: 0, food: "none", food_last: "none", date_ready: false, date_seen: true,
+			paintings: {},
 			rage: {
 				work: false, apologetic: false, dinner_missed: 0, dinner_done: 0,
 				dinner_wrong: false, assess: 0, timer: 0, ingredients: [], party_missed: 0,
@@ -259,6 +260,11 @@
 		if ((V.mo_state === "bailey" || V.mo_state === "lost") && !V.wardrobe_residential_alleys) {
 			V.wardrobe_residential_alleys = 1;
 		}
+		/* 回忆标记只在庄园线生效：离开庄园去了博物馆就清掉，避免中断后残留 */
+		const S = window.SugarCube;
+		if (S && S.State && S.State.passage === "Museum" && V.mo_painting_memory) {
+			V.mo_painting_memory = false;
+		}
 	};
 
 	MO.initOwned = function () {
@@ -295,6 +301,22 @@
 		if (tags.includes("drink")) return "drink";
 		if (tags.includes("sweet")) return "sweet";
 		return "savoury";
+	};
+
+	/* 进食耗时（分钟）：酒 10，非酒饮料 2，水果 5，其余 20 */
+	MO.foodTime = function (id) {
+		if (MO.foodDrunk(id) > 0) return 10;
+		if (/^bottle_of_milk/.test(id)) return 2;
+		if (MO.foodKind(id) === "drink") return 2;
+		const f = setup.foodstuff[id];
+		if (f && f.category === "fruit") return 5;
+		return 20;
+	};
+
+	/* 进食动词：饮料用“喝”，其余用“吃” */
+	MO.foodVerb = function (id) {
+		if (MO.foodDrunk(id) > 0 || MO.foodKind(id) === "drink" || /^bottle_of_milk/.test(id)) return "喝一份";
+		return "吃一份";
 	};
 
 	/* 酒精带来的醉酒值：葡萄酒 +120，狼酿 / 幽灵酿 +240 */
@@ -435,6 +457,110 @@
 	MO.pushTraitGroup = function (list) {
 		if (!Array.isArray(list)) return;
 		if (!list.some(function (g) { return g && g.title === "庄园"; })) list.unshift(MO.traitGroup());
+	};
+
+	/* ---------- 展厅画作副本 ---------- */
+
+	MO.paintingCopy = function (key) {
+		return !!(V.avery_mansion && V.avery_mansion.paintings && V.avery_mansion.paintings[key]);
+	};
+
+	/* 画作名与副本定价（单位：便士）。未知画作会回退到 journalName 与 £200，
+	   其他 mod 可通过 setup.moPaintingNames / setup.moPaintingPrices 或
+	   $mo_painting_names / $mo_painting_prices 补充。 */
+	MO.paintingNames = {
+		paintingward: "红月守望者",
+		paintingsnake: "蛇女画像",
+	};
+
+	MO.paintingPrices = {
+		paintingward: 20000,
+		paintingsnake: 10000,
+	};
+
+	MO.paintingFallbackPrice = 20000;
+
+	MO.paintingName = function (key) {
+		const custom = (typeof setup !== "undefined" && setup.moPaintingNames) || V.mo_painting_names;
+		if (custom && custom[key]) return String(custom[key]);
+		return MO.paintingNames[key] || "";
+	};
+
+	MO.paintingPrice = function (key) {
+		const custom = (typeof setup !== "undefined" && setup.moPaintingPrices) || V.mo_painting_prices;
+		const customValue = custom ? Number(custom[key]) : NaN;
+		if (customValue > 0) return Math.round(customValue);
+		return MO.paintingPrices[key] || MO.paintingFallbackPrice;
+	};
+
+	/* 便士 -> “£1,200” */
+	MO.moneyText = function (pence) {
+		const n = Number(pence) || 0;
+		const pounds = Math.round(Math.abs(n) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+		return (n < 0 ? "-£" : "£") + pounds;
+	};
+
+	/* 画作对应的“故事名”与陈列室专用回忆入口 */
+	MO.paintingStoryNames = {
+		paintingward: "渗血庇护",
+		paintingsnake: "绝望轮回",
+	};
+
+	MO.paintingStoryName = function (key) {
+		const custom = (typeof setup !== "undefined" && setup.moPaintingStoryNames) || V.mo_painting_story_names;
+		if (custom && custom[key]) return String(custom[key]);
+		return MO.paintingStoryNames[key] || "";
+	};
+
+	/* 只有这两个画作有专属的“陈列室回忆”入口；其它画作回退到原版的 Museum <name> Story */
+	MO.paintingStoryPass = function (key) {
+		if (key === "paintingward") return "Manor Ward Story";
+		if (key === "paintingsnake") return "Museum Hopeless Cycle Story";
+		return "";
+	};
+
+	/* 当前是否处于“在陈列室回忆画作”的剧情里 */
+	MO.paintingRecall = function () {
+		return !!(V.mo_painting_memory && V.mo_state === "own");
+	};
+
+	/* 是否完整听过这幅画背后的故事（决定能否购买副本） */
+	MO.paintingHeard = function (key) {
+		if (key === "paintingward") {
+			if (V.mo_heard_paintingward) return true;
+			const saved = V.feats && V.feats.currentSave;
+			return !!(saved && saved["Warmest Winter"]);
+		}
+		if (key === "paintingsnake") {
+			return !!(Array.isArray(V.hcEndings) && V.hcEndings.length >= 1);
+		}
+		return true;
+	};
+
+	/* 回忆故事结束后，把原本返回博物馆的链接改回陈列室（先经过“回神”段落） */
+	MO.fixPaintingReturn = function () {
+		if (!MO.paintingRecall()) return;
+		const S = window.SugarCube;
+		if (!S || !S.State) return;
+		const p = S.State.passage;
+		if (!/^(Museum |Bleeding Ward|Hopeless Cycle)/.test(p)) return;
+		const root = document.getElementById("passages");
+		if (!root || !root.querySelectorAll) return;
+		const links = root.querySelectorAll("a.link-internal[data-passage='Museum']");
+		for (let i = 0; i < links.length; i++) {
+			const frag = S.Wikifier.wikifyEval("<<link [[继续|Manor Painting Wake]]>><</link>>");
+			if (frag) links[i].parentNode.replaceChild(frag, links[i]);
+		}
+	};
+
+	MO.endPaintingMemory = function () {
+		const S = window.SugarCube;
+		const p = S && S.State ? S.State.passage : "";
+		V.mo_painting_memory = false;
+		if (p === "Bleeding Ward End Early") V.daily.winterStoryTime = false;
+		try {
+			S.Wikifier.wikifyEval("<<unset $hcChallenge>><<endevent>>");
+		} catch (e) { /* ignore */ }
 	};
 
 	/* 是否已安装 DoL-tv：靠它的核心段落与节目表函数判断 */
@@ -685,6 +811,9 @@
 			});
 			window.jQuery(document).on(":passagedisplay.manortv", function () {
 				MO.fixTvReturn();
+			});
+			window.jQuery(document).on(":passagedisplay.manorpaint", function () {
+				MO.fixPaintingReturn();
 			});
 		} catch (e) { /* ignore */ }
 

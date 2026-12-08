@@ -200,6 +200,29 @@
 <br><br>
 <<link [[合上书|Mansion Study]]>><<set $phase to 0>><</link>>
 
+:: Manor Painting Buy [nobr]
+<<set $location to "museum">><<set $outside to 0>><<effects>>
+<<museumPaintingText>>
+<<set _key to $mo_painting_key>>
+<<set _text to (_museumPaintingText or {})[_key]>>
+<<if !_key or !($avery_mansion and $avery_mansion.paintings)>>
+	温特翻了翻清单，没有找到你要的副本。
+<<else>>
+	<<set _name to MO.paintingName(_key) or (((_text and (_text.journalName or _text.name)) or _key) + "").replace("画作", "")>>
+	<<set _cost to MO.paintingPrice(_key)>>
+	<<if $money lt _cost>>
+		<<if _text and _text.icon>><<icon _text.icon>><</if>>你数了数钱包里的钱，还差一些。温特遗憾地摇了摇头。
+	<<else>>
+		<<set _pay to -_cost>>
+		<<if _text and _text.icon>><<icon _text.icon>><</if>><<money _pay "museum">>
+		<<set $avery_mansion.paintings[_key] to true>>
+		温特叫来学徒，仔细量了画框和画布的尺寸，又叮嘱了几句，说《<<print _name>>》的副本会尽快送到庄园。几天后，一个包装严实的木箱被送进陈列室，副本被挂上墙，正对着展柜。
+	<</if>>
+<</if>>
+<<unset $mo_painting_key>>
+<br><br>
+<<link [[继续|Museum]]>><</link>>
+
 :: Manor Clean [nobr]
 <<set _room to MO.busRoom[$bus]>>
 <<if !$avery_passage>><<set $avery_passage to "Mansion Enter">><</if>>
@@ -243,10 +266,11 @@
 	你把随身携带的食物摆在餐桌上。银质餐具反射着窗外的光。
 	<br><br>
 	<<for _id range _foods>>
-		<<capture _id>>
+		<<capture _id, _t>>
 			<<set _n to $foodstuff[_id].amount>>
-			<<set _label to MO.foodName(_id) + " ×" + _n + "（" + MO.foodBuffText(_id) + "）">>
-			<<link _label "Manor Dining Eat">><<mo_eat _id>><</link>>
+			<<set _t to MO.foodTime(_id)>>
+			<<set _label to MO.foodVerb(_id) + MO.foodName(_id) + "(0:" + ("0" + _t).slice(-2) + " 你携带着" + _n + "份)">>
+			<<foodstufficon _id>><<link _label "Manor Dining Eat">><<mo_eat _id>><<pass _t>><</link>><<mo_food_notes _id>>
 			<br>
 		<</capture>>
 	<</for>>

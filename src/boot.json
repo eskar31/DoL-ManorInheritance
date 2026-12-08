@@ -1,6 +1,6 @@
 {
 	"name": "ManorInheritance",
-	"version": "1.1.6",
+	"version": "1.1.10",
 	"styleFileList": [],
 	"scriptFileList": [
 		"game/ManorInheritance/js/mo.js"
@@ -9,6 +9,7 @@
 		"game/ManorInheritance/twee/10-widgets.twee",
 		"game/ManorInheritance/twee/20-inheritance.twee",
 		"game/ManorInheritance/twee/30-mansion.twee",
+		"game/ManorInheritance/twee/32-paintings.twee",
 		"game/ManorInheritance/twee/40-test.twee"
 	],
 	"imgFileList": [],
@@ -213,6 +214,30 @@
 					"passage": "Pet Shop",
 					"findString": "\t<<getouticon>><<link [[离开|Shopping Centre]]>><</link>>\n<</if>>",
 					"replace": "\t<<mo_garage_tank_shop>>\n\t<<getouticon>><<link [[离开|Shopping Centre]]>><</link>>\n<</if>>"
+				},
+				{
+					"_comment1": "博物馆：购买画作副本",
+					"passage": "Museum",
+					"findString": "\t<<museumtalk>>",
+					"replace": "\t<<museumtalk>><<mo_painting_shop>>"
+				},
+				{
+					"_comment1": "庄园回忆画作：中断场景改走 Manor Ward Pause",
+					"passage": "Bleeding Ward Checkpoint",
+					"findString": "<<bleedingWardEnd>>\n<<effects>>\n<<set $museumAntiques.paintings.paintingward to \"museum\">>",
+					"replace": "<<bleedingWardEnd>>\n<<effects>>\n<<set $museumAntiques.paintings.paintingward to \"museum\">>\n<<if MO.paintingRecall()>><<goto \"Manor Ward Pause\">><</if>>"
+				},
+				{
+					"_comment1": "庄园回忆画作：结束场景改走 Manor Ward End，并标记已听完",
+					"passage": "Bleeding Ward End",
+					"findString": "<<bleedingWardEnd>>\n<<effects>><<earnFeat \"Warmest Winter\">>",
+					"replace": "<<bleedingWardEnd>>\n<<effects>><<earnFeat \"Warmest Winter\">><<set $mo_heard_paintingward to true>>\n<<if MO.paintingRecall()>><<goto \"Manor Ward End\">><</if>>"
+				},
+				{
+					"_comment1": "庄园回忆画作：绝望轮回结束前补一句回忆提示",
+					"passage": "Hopeless Cycle End",
+					"findString": "<<set $location to \"museum\">>\n<<effects>><<npc Winter>><<person1>>",
+					"replace": "<<set $location to \"museum\">>\n<<effects>><<npc Winter>><<person1>>\n<<if MO.paintingRecall()>><span class=\"blue\">记忆里的展厅暗了下去，温特的声音从很远的地方传来。</span><br><br><</if>>"
 				}
 			]
 		}

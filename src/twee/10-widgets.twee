@@ -110,6 +110,25 @@
 				<<if $museumAntiques.antiques.antiquegolddagger isnot "notFound" and $museumAntiques.antiques.antiquegoldamulet isnot "notFound" and $museumAntiques.antiques.antiquegoldmask isnot "notFound">>
 					展柜空空如也，只剩下几个天鹅绒垫子。
 				<</if>>
+				<<if $avery_mansion and $avery_mansion.paintings>>
+					<<museumPaintingText>>
+					<<for _cKey, _cOwn range $avery_mansion.paintings>>
+						<<if _cOwn>>
+							<<set _cText to (_museumPaintingText or {})[_cKey]>>
+							<<set _cName to MO.paintingName(_cKey) or (((_cText and (_cText.journalName or _cText.name)) or _cKey) + "").replace("画作", "")>>
+							<<set _cLabel to "欣赏《" + _cName + "》这幅画 (0:01)">>
+							<br>
+							<<if _cText and _cText.icon>><<icon _cText.icon>><</if>>墙上挂着《<<print _cName>>》的副本。
+							<br>
+							<<capture _cKey, _cLabel>>
+								<<link _cLabel "Manor Painting View">><<set $mo_painting_view to _cKey>><</link>>
+							<</capture>>
+							<<if $daily.winterStoryTime>>
+								<span class="blue">今天你已经回忆过画作的故事了。</span>
+							<</if>>
+						<</if>>
+					<</for>>
+				<</if>>
 			<<case "garden">>
 				<<if !$plots.manor_garden>>
 					<<plots_init manor_garden 4 earth 3 small>>
@@ -137,6 +156,7 @@
 			<<set _moClean to MO.cleanTime(_room)>>
 			<<set _moCleanLabel to "打扫 (0:" + ("0" + _moClean).slice(-2) + ")">>
 			<<icon "clothes/feather-duster.png">><<link _moCleanLabel "Manor Clean">><<pass _moClean>><</link>>
+			<br>
 		<</if>>
 	<</if>>
 <</widget>>
@@ -198,6 +218,39 @@
 <</widget>>
 
 /* 餐厅进食 */
+/* 博物馆：向温特购买已捐赠画作的副本 */
+<<widget "mo_painting_shop">>
+	<<if MO.isOwner()>>
+		<<museumPaintingText>>
+		<<if $museumAntiques and $museumAntiques.paintings>>
+			<<for _pKey, _pState range $museumAntiques.paintings>>
+				<<if _pState is "museum" and !MO.paintingCopy(_pKey) and MO.paintingHeard(_pKey)>>
+					<<set _pText to (_museumPaintingText or {})[_pKey]>>
+					<<set _pName to MO.paintingName(_pKey) or (((_pText and (_pText.journalName or _pText.name)) or _pKey) + "").replace("画作", "")>>
+					<<set _pLabel to "为庄园陈列室购买《" + _pName + "》的副本 (" + MO.moneyText(MO.paintingPrice(_pKey)) + ")">>
+					<<capture _pKey, _pText, _pLabel>>
+						<<if _pText and _pText.icon>><<icon _pText.icon>><</if>><<link _pLabel "Manor Painting Buy">><<set $mo_painting_key to _pKey>><</link>>
+						<br>
+					<</capture>>
+				<</if>>
+			<</for>>
+		<</if>>
+	<</if>>
+<</widget>>
+
+/* 餐厅菜单里“| - 疲劳”这类提示 */
+<<widget "mo_food_notes">>
+	<<set _id to _args[0]>>
+	<<set _kind to MO.foodKind(_id)>>
+	<<if _kind is "sweet" or _kind is "fruit">>
+		<<note "- 疲劳" "green">>
+	<<else>>
+		<<note "- 压力" "green">>
+	<</if>>
+	<<if MO.foodDrunk(_id)>><<note "+ 醉酒" "pink">><</if>>
+	<<if MO.isCummilk(_id)>><<note "+ 性奋" "pink">><</if>>
+<</widget>>
+
 <<widget "mo_eat">>
 	<<set _id to _args[0]>>
 	<<set _res to MO.eatFood(_id)>>

@@ -1,0 +1,114 @@
+/* 陈列室：观赏画作 -> 回忆故事（不进入博物馆场景） */
+
+:: Manor Painting View [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $avery_passage to $passage>><<set $outside to 0>><<effects>><<pass 1>>
+<<museumPaintingText>>
+<<set _key to $mo_painting_view or $mo_painting_key>>
+<<set _text to (_museumPaintingText or {})[_key]>>
+<<set _name to MO.paintingName(_key) or (((_text and (_text.journalName or _text.name)) or _key) + "").replace("画作", "")>>
+<<set _storyName to MO.paintingStoryName(_key) or (_text and _text.cn_name) or _name>>
+<<set _storyPass to MO.paintingStoryPass(_key)>>
+<<if !_storyPass and _text and _text.name>><<set _storyPass to "Museum " + _text.name + " Story">><</if>>
+你在《<<print _name>>》前站定。
+<br><br>
+<<if _key is "paintingward">>
+红月压在水面上，把波纹照得一片一片。画中的人半沉在水里，脸埋在阴影里，看不清神情。
+<<elseif _key is "paintingsnake">>
+蛇女从蜕下的皮里探出上半身，眼睛越过画框望着更远的地方。椭圆画框边缘的雕花已经磨得发亮。<br>
+你盯着那双眼睛，记忆忽然自己翻动起来——这幅画背后的故事似乎有着不止一个版本。有些版本你亲耳听过，有些是你从别处拼凑出来的，它们像蛇蜕一样一层层叠在一起。
+<<else>>
+画面安静地挂在那里，颜料在灯下显出深浅不一的层次。
+<</if>>
+<br><br>
+<<if $daily.winterStoryTime>>
+	<span class="blue">今天你已经回忆过这幅画背后的故事了。</span>
+	<br>
+<<else>>
+	<<if _storyPass>>
+		<<set _label to "从头回忆温特讲述的《" + _storyName + "》的故事 (0:30)">>
+		<<capture _storyPass, _label>>
+			<<link _label _storyPass>><<set $mo_painting_memory to true>><<set $daily.winterStoryTime to true>><</link>>
+		<</capture>>
+		<br>
+	<</if>>
+	<<if _key is "paintingward" and $bleedingWardCheckpoint>>
+		<<link "继续回忆《渗血庇护》的故事 (0:15)" "Manor Ward Resume">><<set $mo_painting_memory to true>><<set $daily.winterStoryTime to true>><</link>>
+		<br>
+	<</if>>
+<</if>>
+<<link [[离开 (0:01)|Mansion Display]]>><<unset $mo_painting_view>><<pass 1>><</link>>
+<br>
+
+:: Manor Ward Story [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $outside to 0>><<effects>><<unset $bleedingWardCheckpoint>>
+<<silently>><<npc Winter>><</silently>>
+<<set _otherPronoun to C.npc.Winter.pronoun is "m" ? "f" : "m">>
+<<generateNPC 2 a _otherPronoun _otherPronoun 10>>
+<<set _mMan to C.npc.Winter.gender is "m" ? "女人" : "男人">>
+<<set _mHe to C.npc.Winter.gender is "m" ? "她" : "他">>
+<<set _mHis to C.npc.Winter.gender is "m" ? "她的" : "他的">>
+你闭上眼睛，让记忆自己往前走。
+<br><br>
+博物馆的光、灰尘的味道、椅子腿擦过地面的声响——都回来了。你听见温特开口，声音比平时慢，像是从很远的地方传过来。
+<br><br>
+“这幅画在神秘学界意义非凡，它的名字叫<span class="gold">‘渗血庇护’</span>。它至少有六十年的历史，或者更久。据说从不同角度观看时，画布上的红色会翻腾涌动。这幅画所用的颜料有一个奇特的特性：在昏暗的光线下看起来颜色饱和度更高，而在明亮的光线下则显得褪色，几近半透明。在适当的条件下，它甚至能在黑暗中发光。”
+<br><br>
+“有人认为，这位画家在创作这幅画时预言了未来。在这幅画进入公众视野几年后，月亮开始更频繁地变红，而且这种现象出现得异常稳定，引发了人们的不安。它导致……人类和动物都出现了异常行为。官方将其原因归咎于我们这块地区的光污染和大气差异。这些影响被简单地解释为集体癔症。至于画面中央的身影，人们对<<print _mHe>>的象征意义莫衷一是。没人知道这个身影到底代表着什么，因果，信仰，又或者只是一位旁观者。”
+<br><br>
+“对我而言，这幅画并不因如此特别的原因而具有价值。我不知道是谁出于什么原因而绘制了它。实际上，我只知道画中描绘的那个<<print _mMan>>。确切地说，我认识过<<print _mHe>>。<<print _mHe>>曾是……我的朋友。一位挚友。这是我对<<print _mHe>>仅存的具象化记忆。”
+<br><br>
+你记得<<nnpc_He "Winter">>当时把椅子转了个角度，正好能端详那幅画。陈列室的灯忽然显得有点暗。
+<br><br>
+“<<print _mHe>>是当年救过我一命的<<print _mMan>>的<<if C.npc.Winter.gender is "m">>女儿<<else>>儿子<</if>>。这都是些陈年往事了。或许会有记错的地方，事件的先后顺序也需要你帮忙理理。”
+<br><br>
+<<link [[继续|Museum Bleeding Ward Story 2]]>><</link>>
+<br>
+
+:: Manor Ward Pause [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $outside to 0>><<effects>>
+你可以就此打住，把剩下的故事留到以后。
+<br><br>
+你后退半步，让目光从画上移开。陈列室的灯光重新变得清晰，红月、水面和那个模糊的身影都退回了画框里。
+<br><br>
+你活动了一下站得有些发僵的腿。
+<br><br>
+<<link "继续回忆 (0:15)" "Manor Ward Resume">><</link>>
+<br>
+<<link "先到这里 (0:01)" "Mansion Display">><<set $bleedingWardCheckpoint to true>><<set $daily.winterStoryTime to false>><<set $mo_painting_memory to false>><<pass 1>><</link>>
+<br>
+
+:: Manor Ward Resume [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $outside to 0>><<effects>><<unset $bleedingWardCheckpoint>><<pass 15>>
+你重新把目光落回画上，让记忆续上之前的断口。
+<br><br>
+“我更清楚地记得这一部分，因为它时间更近一些。在见证过轰炸和剥削后，我长大参了军。全家都很支持我。虽然当时战争已结束了很久，距离第一轮轰炸已过去二十多年了。我和几个军队的朋友一起去了镇上。实际上，我们去了同一家酒吧……”
+<br><br>
+<<link [[……那家入口坍塌的酒吧|Bleeding Ward Epilogue]]>><<endevent>><</link>>
+<br>
+
+:: Manor Ward End [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $outside to 0>><<effects>><<unset $bleedingWardCheckpoint>><<earnFeat "Warmest Winter">>
+你从回忆里慢慢回过神来。
+<br><br>
+陈列室里很安静。画还挂在墙上，红月、水面、那个看不清面容的身影，都还在原处。
+<br><br>
+温特的余音似乎还回荡在脑海里。你抬手按了按发酸的眼角，才发现自己站在原地太久了。
+<br><br>
+<<specialClothesUnlock "set" "vintage">>
+<<link [[继续|Mansion Display]]>><<set $mo_painting_memory to false>><<set $daily.winterStoryTime to true>><<pass 1>><</link>>
+<br>
+
+:: Manor Painting Wake [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_display">><<set $outside to 0>><<effects>><<unset $hcChallenge>>
+<<museumPaintingText>>
+<<set _key to $mo_painting_view>>
+<<set _text to (_museumPaintingText or {})[_key]>>
+<<set _name to _key ? (MO.paintingName(_key) or (((_text and (_text.journalName or _text.name)) or _key) + "").replace("画作", "")) : "那幅画">>
+记忆像退潮一样散去。
+<br><br>
+你重新听见陈列室里自己的呼吸。画还挂在墙上，《<<print _name>>》的颜色在灯下显得比刚才更深。
+<br><br>
+<<link "再看看这幅画 (0:01)" "Manor Painting View">><<set $mo_painting_memory to false>><<pass 1>><</link>>
+<br>
+<<link [[离开 (0:02)|Mansion Display]]>><<set $mo_painting_memory to false>><<pass 2>><</link>>
+<br>
