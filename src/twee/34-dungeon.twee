@@ -1,0 +1,370 @@
+/* 地牢：单人设施（挤奶机、性爱机器）与金库烟雾 */
+
+:: Manor Dungeon Milker [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<pass 1>>
+<<set $mo_milker_seen to true>>
+<<set _aware to $awareness gte 400>>
+<<if $mo_milker_just_bold>>
+	<<unset $mo_milker_just_bold>>
+	机器嗡鸣了一声，像是在确认什么。你把吸筒接到胸前，冰凉的塑料贴上皮肤。你有一种奇怪的感觉，仿佛自己真的成了一头被圈养的奶牛。这个念头让你耳根发热，却没能让你停下来。
+	<br><br>
+<</if>>
+<<if _aware>>
+	地牢的角落摆放着一台自动挤奶机。你清楚艾弗里买下它不是为了给牛使用的。
+	<<if $cow gte 2 or $cowbuild gte 30>>
+		<br><br>
+		<span class="pink">你有一种亲自使用这台机器的冲动。</span>
+	<</if>>
+<<else>>
+	地牢的角落摆放着一台古怪的机器。从那些彼此连接着的管道和容器来看，你推测这是一台给奶牛挤奶的装置。为什么它会出现在这里？
+<</if>>
+<br><br>
+<<if !$mo_milker_unlocked>>
+	<<if _aware and hasSexStat("promiscuity", 3) and hasSexStat("deviancy", 3)>>
+		<span class="pink"><<link "你想尝试一下把自己当成奶牛的感觉。 | ???" "Manor Dungeon Milker Bold">><</link>></span>
+		<br>
+	<</if>>
+<<elseif hasSexStat("promiscuity", 2) or hasSexStat("deviancy", 2)>>
+	<<if $settings.breastFeedingEnabled and $milk_amount gte 1>>
+		<<farmicon "milk">><<link [[给自己挤奶 (0:30)|Manor Dungeon Milker Breasts]]>><<pass 30>><</link>><<deviant2>>
+		<br>
+	<</if>>
+	<<if $player.penisExist and $semen_amount gte 1 and !playerChastity("penis")>>
+		<<set _penisWord to random(1, 2) is 1 ? "阴茎" : "肉棒">>
+		<<set _penisLabel to "给" + _penisWord + "榨精 (0:30)">>
+		<<farmicon "milk">><<link _penisLabel "Manor Dungeon Milker Penis">><<pass 30>><</link>><<deviant2>>
+		<br>
+	<</if>>
+<<else>>
+	你还没有足够的心情再试一次。
+	<br>
+<</if>>
+<<link [[离开|Manor Dungeon]]>><</link>>
+<br>
+
+:: Manor Dungeon Milker Bold [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<set $mo_milker_unlocked to true>>
+<<set $mo_milker_just_bold to true>>
+<<pass 5>>
+<<arousal 500 "genitals">><<garousal>>
+<<awareness 20>><<gawareness>>
+<<transform cow 5>>
+<<goto "Manor Dungeon Milker">>
+
+:: Manor Dungeon Milker Breasts [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<milkvolume 5>><<outfitChecks>>
+<<if _top>>
+	你脱掉<<allTopsUnderwear>>，四肢着地，趴在机器前面。<<overupperstrip>><<upperstrip>><<underupperstrip>>
+<<else>>
+	你在机器前四肢着地。
+<</if>>
+你拿出两根吸筒，把它们连在自己的<<breasts>>上。
+<br><br>
+机器运转了起来，吮吸着你的胸部。你在刺激中<<if $cow gte 6>>哞哞叫起来<<else>>不断喘息<</if>>。<<gggarousal>><<arousal 2000 "breasts">>
+<br><br>
+<<link [[继续|Manor Dungeon Milker Breasts 2]]>><</link>>
+<br>
+
+:: Manor Dungeon Milker Breasts 2 [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+机器继续着它罪恶的工作，更猛烈地吮吸着。你感到体内涌起一股暖流。<<gggarousal>><<arousal 10000>>
+<br><br>
+<<orgasm>>
+<<if $lactating is 1>>
+	<<tending_give bottle_of_breast_milk 1>><<run MO.cummilkTag("bottle_of_breast_milk", 1)>>
+	<<set _milk to Math.floor(Number($milk_amount) / 2)>>
+	<<set $milk_amount to Math.max(0, Number($milk_amount) - _milk)>>
+	<<set $milk_produced_stat to (Number($milk_produced_stat) || 0) + _milk>>
+	乳汁被吸进玻璃罐，机器停下后，你得到了一瓶母乳。
+	<<barn_img breasts>>
+	<br><br>
+	<<link [[继续|Manor Dungeon Milker]]>><<clotheson>><<machine_end>><</link>>
+<<else>>
+	你的<<breasts>>感觉更敏感了，但在机器停止工作前，你的乳头中没能流出任何乳汁。
+	<br><br>
+	你用颤抖的手取下吸筒，然后站了起来。
+	<<deviancy2>>
+	<br><br>
+	<<link [[继续|Manor Dungeon Milker]]>><<clotheson>><<machine_end>><</link>>
+<</if>>
+<br>
+
+:: Manor Dungeon Milker Penis [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<outfitChecks>>
+<<if _bottom>>
+	你脱掉<<allBottomsUnderwear>>，四肢着地，趴在机器前面。<<overlowerstrip>><<lowerstrip>><<underlowerstrip>>
+<<else>>
+	你在机器前四肢着地。
+<</if>>
+你拿出一根吸筒，把它连接到自己的<<penis>>上。
+<br><br>
+机器运转了起来，吮吸着你。你在刺激中<<if $cow gte 6>>哞哞叫起来<<else>>不断喘息<</if>>。<<gggarousal>><<arousal 2000 "genitals">>
+<br><br>
+<<link [[继续|Manor Dungeon Milker Penis 2]]>><</link>>
+<br>
+
+:: Manor Dungeon Milker Penis 2 [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+机器继续着它的工作，更猛烈地吮吸着。你感到体内涌起一股暖流。<<gggarousal>><<arousal 10000>>
+<br><br>
+<<orgasm>>
+<<set _semen to Math.floor(Number($semen_amount) / 2)>>
+<<set $semen_amount to Math.max(0, Number($semen_amount) - _semen)>>
+<<tending_give bottle_of_semen 1>><<run MO.cummilkTag("bottle_of_semen", 1)>>
+机器把收集到的东西封进玻璃瓶。你得到了一瓶精液。
+<<barn_img penis>>
+<br><br>
+<<link [[继续|Manor Dungeon Milker]]>><<clotheson>><<machine_end>><</link>>
+<br>
+
+/* ---------- 性爱机器：常规档位（纯文本循环） ---------- */
+
+:: Manor Dungeon Machine [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<set _aLv to Math.floor(Number($awareness) / 100) + 1>>
+<<if _aLv gte 4>><<set $mo_machine_seen to true>><</if>>
+<<if _aLv lte 2>>
+	这台可疑的机器被固定在一张矮桌上。一根巨大的橡胶软棒从主体中伸出，旁边是许多灯和表盘，几条皮带垂在两侧。它的形状几乎像一把枪。你不知道这台机器有什么作用。
+<<elseif _aLv is 3>>
+	这台可疑的机器被固定在一张矮桌上。一根巨大的假阳具从主体中伸出，旁边是许多灯和表盘，几条皮带垂在两侧。它的形状几乎像一把枪。你可以想象它是用来做什么的。
+<<else>>
+	看到机器主体上的那根假阳具和与之相连的栓动结构，你能判断出这是一台性爱机器。机器两侧还有皮带能将使用者束缚起来。
+<</if>>
+<br><br>
+<<if _aLv gte 4>>
+	<<if hasSexStat("promiscuity", 2)>>
+		<<link [[先体验普通档位|Manor Dungeon Machine Start]]>><</link>><<promiscuous2>>
+	<<else>>
+		<span class="purple">你还不够淫乱，无法先体验普通档位。</span>
+	<</if>>
+	<br>
+	<<if hasSexStat("promiscuity", 3)>>
+		<<link [[直接以最高档启动机器|Manor Dungeon Machine High Start]]>><</link>><<promiscuous3>>
+	<<else>>
+		<span class="purple">你还不够淫乱，无法直接以最高档启动机器。</span>
+	<</if>>
+	<br>
+<<else>>
+	<span class="purple">你还看不清这台机器该怎么用。</span>
+	<br>
+<</if>>
+<<link [[离开|Manor Dungeon]]>><</link>>
+<br>
+
+:: Manor Dungeon Machine Start [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<undress "mo_machine">>
+<<set $mo_machine to {time: 60, mode: "normal", round: 0, breakFreeSuccess: 0}>>
+<<set $mo_machine_hostile to false>>
+<<set $consensual to 1>>
+你脱掉衣服，坐上矮桌。机器两侧的皮带扣住你的手腕和脚踝，控制面板上的指示灯一盏盏亮起。
+<br><br>
+桌上还放着一条眼罩和一只口球。你可以自己戴上，也可以就这样看着它启动。
+<br><br>
+<<link [[戴上眼罩和口球|Manor Dungeon Machine Session]]>><<facewear "gag and blindfold">><<feetwear "ropes">><<bind>><<set $mo_machine_blind to true>><</link>>
+<br>
+<<link [[不戴|Manor Dungeon Machine Session]]>><<bind>><<set $mo_machine_blind to false>><</link>>
+<br>
+
+:: Manor Dungeon Machine Session [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<if !$mo_machine>><<set $mo_machine to {time: 60, mode: "normal", round: 0, breakFreeSuccess: 0}>><</if>>
+<<set _first to $mo_machine.round is 0>>
+<<set $mo_machine.time -= 5>>
+<<set $mo_machine.round += 1>>
+<<pass 5>>
+<<if _first>>
+	震动让你性奋起来。你突然听到一阵嗡嗡声，<span class="red">接着有某种皮革质感的物体抽打在你的大腿上。</span><<if $mo_machine_blind>>你在堵嘴物后因疼痛而叫出声来。<<else>>你因疼痛而叫出声来。<</if>><span class="purple">你的控制感动摇了。</span><<arousal 500 "genitals">><<violence 8>><<garousal>><<gpain>>
+<<else>>
+	速度随机变化，鞭打毫无预兆，让你时刻保持紧张和警觉。<<arousal 900 "genitals">><<violence 6>><<garousal>><<gpain>>
+	<br><br>
+	<<switch $mo_machine.action>>
+		<<case "takeIt">>
+			你尽可能地保持静止，让机器继续它的动作。<<submission 10>>
+		<<case "enjoyIt">>
+			你尽可能随着机器的节奏摆动。每一下鞭打落在皮肤上时，你都发出一声呻吟。
+		<<case "breakFree">>
+			你试图挣脱束缚。
+			<<if $mo_machine.actionSuccess>>
+				<span class="green">它们变松了一些。</span>
+			<<else>>
+				<span class="red">它们牢牢地固定在你身上。</span>徒劳的尝试为你带来了额外的疼痛。 | <span class="red">+ 疼痛</span>
+			<</if>>
+	<</switch>>
+<</if>>
+<br><br>
+<<if $mo_machine.time lte 0 or $mo_machine.breakFreeSuccess gte 4>>
+	<<link [[继续|Manor Dungeon Machine End]]>><</link>>
+	<br>
+<<else>>
+	<<link [[接受 (0:05)|Manor Dungeon Machine Session]]>><<set $mo_machine.action to "takeIt">><<arousal 625 "genitals">><<violence 6>><</link>><<garousal>><<gpain>>
+	<br>
+	<<if $masochism_level gte 2>>
+		<<link [[享受 (0:05)|Manor Dungeon Machine Session]]>><<set $mo_machine.action to "enjoyIt">><<arousal 1250 "genitals">><<violence 3>><</link>><<note "受虐狂" "purple">><<ggarousal>><<gpain>>
+		<br>
+	<</if>>
+	<<link [[摩擦绑带 (0:05)|Manor Dungeon Machine Session]]>><<set $mo_machine.action to "breakFree">><<set $mo_machine.actionSuccess to $physiqueSuccess>><<if $physiqueSuccess>><<set $mo_machine.breakFreeSuccess += 1>><<else>><<pain 3>><</if>><</link>><<physiquedifficulty 1 $physiquesize>>
+	<br>
+<</if>>
+
+:: Manor Dungeon Machine End [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<if $mo_machine and $mo_machine.breakFreeSuccess gte 4>>
+	绑住你的皮带哐当作响地掉在桌上。<<if $mo_machine_blind>>你扯下口球和眼罩，<</if>>从机器旁边退开。
+	<<unbind>>
+<<else>>
+	机器缓缓停了下来，皮带松开。你从矮桌上坐起来，腿还有些发软。
+	<<unbind>>
+<</if>>
+<br><br>
+<<set _faceItem to ($store.face or []).find(item => item.location is "mo_machine" and !item.type.includes("gag"))>>
+<<set _feetItem to ($store.feet or []).find(item => item.location is "mo_machine" and item.name isnot "ropes")>>
+<<run $store.face = ($store.face or []).filter(x => x.location !== "mo_machine")>>
+<<run $store.feet = ($store.feet or []).filter(x => x.location !== "mo_machine")>>
+<<if _faceItem>><<set $worn.face to clone(_faceItem)>><<else>><<set $worn.face to clone(setup.clothes.face[0])>><</if>>
+<<if _feetItem>><<set $worn.feet to clone(_feetItem)>><<else>><<set $worn.feet to clone(setup.clothes.feet[0])>><</if>>
+<<set $carried.face to clone(setup.clothes.face[0])>>
+<<set $carried.feet to clone(setup.clothes.feet[0])>>
+<<storeon "mo_machine">><<clotheson>>
+<<if $mo_machine.breakFreeSuccess gte 4>><<else>><<stress -20>><<garousal>><</if>>
+<br><br>
+<<if hasSexStat("promiscuity", 3)>>
+	<<link [[试试更刺激的体验|Manor Dungeon Machine High Start]]>><</link>><<promiscuous3>>
+<<else>>
+	<span class="purple">你还不够淫乱，无法尝试更高档位。</span>
+<</if>>
+<br>
+<<link [[离开|Manor Dungeon]]>><<unset $mo_machine>><<unset $mo_machine_blind>><</link>>
+<br>
+
+:: Manor Dungeon Machine High Start [nobr]
+<<set _malf to random(1, 100) <= 2>>
+<<set $mo_machine_hostile to _malf>>
+<<if _malf and $settings.tentaclesEnabled>><<set $mo_machine_tentacles to random(3, 8)>><<else>><<set $mo_machine_tentacles to 0>><</if>>
+<<set $sexstart to 1>>
+<<if _malf>><<set $consensual to 0>><<set $molestationstart to 1>><<else>><<set $consensual to 1>><</if>>
+<<goto "Manor Dungeon Machine High">>
+
+:: Manor Dungeon Machine High [nobr]
+<<if $sexstart is 1>>
+	<<set $sexstart to 0>>
+	<<neutral 1>>
+	<<set $machine_health to 10>><<set $machine_ammo to 8>>
+	<<machine_init vaginal anal>>
+	<<set $machine.vaginal.armed to 1>><<set $machine.anal.armed to 1>>
+	<<prop table>>
+	<<undress "mo_machine">>
+	<<set $mo_machine_high_round to 0>>
+<</if>>
+<<effects>>
+<<set $mo_machine_high_round to (Number($mo_machine_high_round) || 0) + 1>>
+<<machine_effects>><<machine_combat>>
+<<machine_state>>
+<<if $mo_machine_hostile>>
+	<span class="red">机器没有停下，反而扣紧了皮带。</span>
+	<<if $mo_machine_tentacles gte 3>>
+		<br><br>
+		<span class="red"><<print $mo_machine_tentacles>> 根金属触手从机器底座和墙缝里伸出来，缠住你的四肢。</span><<arousal 300>><<pain 3>><<violence 2>><<ggarousal>><<gpain>>
+		<br><br>
+		<<set _tentacleAct to random(1, 3)>>
+		<<if _tentacleAct is 1>>
+			一根触手扣住你的腰，把你往机器的方向按得更紧。
+		<<elseif _tentacleAct is 2>>
+			触手沿着你的大腿内侧缓慢游走，像是在试探你还能承受多少。
+		<<else>>
+			几根触手同时收紧，把你的手腕和脚踝固定在矮桌边缘。
+		<</if>>
+		<<arousal 200>><<pain 2>><<violence 1>><<garousal>><<gpain>>
+	<</if>>
+<<else>>
+	机器贴着你的身体运转，等待你的下一步。
+<</if>>
+<br><br>
+<<if $machine.number lte 0>>
+	机器发出一阵焦糊味，齿轮咬死，彻底停了下来。
+	<br><br>
+	<<link [[继续|Manor Dungeon Machine High End]]>><<machine_end>><</link>>
+<<elseif $mo_machine_high_round gte 10>>
+	机器的嗡鸣越来越响，最后在一阵刺耳的摩擦声里卡住了。
+	<br><br>
+	<<link [[继续|Manor Dungeon Machine High End]]>><<machine_end>><</link>>
+<<else>>
+	<<machine_actions>>
+	<span id="next"><<link [[继续|Manor Dungeon Machine High]]>><</link>></span><<nexttext>>
+<</if>>
+
+:: Manor Dungeon Machine High End [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<unbind>><<set _faceItem to ($store.face or []).find(item => item.location is "mo_machine" and !item.type.includes("gag"))>><<set _feetItem to ($store.feet or []).find(item => item.location is "mo_machine" and item.name isnot "ropes")>><<run $store.face = ($store.face or []).filter(x => x.location !== "mo_machine")>><<run $store.feet = ($store.feet or []).filter(x => x.location !== "mo_machine")>><<if _faceItem>><<set $worn.face to clone(_faceItem)>><<else>><<set $worn.face to clone(setup.clothes.face[0])>><</if>><<if _feetItem>><<set $worn.feet to clone(_feetItem)>><<else>><<set $worn.feet to clone(setup.clothes.feet[0])>><</if>><<set $carried.face to clone(setup.clothes.face[0])>><<set $carried.feet to clone(setup.clothes.feet[0])>><<storeon "mo_machine">><<clotheson>>
+<<if $mo_machine_hostile>>
+	最后一声蜂鸣停了。机器的触手缩回底座，皮带松开，你从矮桌上滑到地上。<<trauma 8>><<stress 8>><<ggtrauma>><<ggstress>>
+	<br><br>
+	你花了些时间才把呼吸理顺。
+<<else>>
+	机器慢慢停下。你躺了一会儿，才从矮桌上坐起来。<<stress -30>><<control 20>><<ggcontrol>>
+	<br><br>
+	这比你预想的要累，但也不算坏。
+<</if>>
+<br><br>
+<<unset $mo_machine>><<unset $mo_machine_hostile>><<unset $mo_machine_tentacles>><<unset $mo_machine_high_round>>
+<<link [[继续|Manor Dungeon]]>><</link>>
+<br>
+
+/* ---------- 金库烟雾：触手森林 / 触手平原入口 ---------- */
+
+:: Manor Dungeon Vault Smoke [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+<<if Time.isBloodMoon()>>
+	金库中弥漫着浓郁的紫色烟雾，<span class="pink">你感觉它们今晚格外活跃</span>。雾气如海浪般涌来，似乎是在迎接你。
+<<else>>
+	<<set _smokeLine to random(1, 3)>>
+	金库中弥漫着浓郁的紫色烟雾，它们静静地流淌着，将你目光所及都蒙上一层薄纱。<<if _smokeLine is 1>>你并不清楚为何打开金库门时它们没有一丁点外溢的迹象。<<elseif _smokeLine is 2>>它们似乎是某种仪式的残留。<<else>>你似乎能透过这层雾看到一片光怪陆离的景象，你不确定这是不是一种幻觉。<</if>>
+<</if>>
+<br><br>
+<<link [[沉浸其中|Manor Dungeon Vault Inhale]]>><</link>>
+<br>
+<<link [[离开|Mansion Dungeon Vault]]>><</link>>
+<br>
+
+:: Manor Dungeon Vault Inhale [nobr]
+<<if $awareness lt 400>>
+	你试着吸了一口。烟雾甜得发腻，视野开始旋转。<<pass 10>><<drugs 20>><<stress 6>><<gstress>>
+	<br><br>
+	你扶着墙退了出去。现在的你还看不清这团雾里有什么。
+	<br><br>
+	<<link [[离开|Mansion Dungeon Vault]]>><</link>>
+	<br>
+<<else>>
+	<<set $tentacleEntrance to "vault">>
+	<<if Time.isBloodMoon()>>
+		<<set $tentnorth to 0>><<set $tenteast to 0>><<set $tentacleorgasmignore to 0>>
+		<<location "tentworld">><<set $outside to 0>>
+		<<goto "Tentacle Plains">>
+	<<else>>
+		<<goto "Tentacle Forest Entrance">>
+	<</if>>
+<</if>>
+
+:: Manor Dungeon Vault Wake [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<tentacleworldend>><<storeon "hookah">>
+你从紫色的雾气里醒来，后背贴着金库冰冷的金属地面。衣服还好好地穿在身上。
+<br><br>
+<<link [[继续|Manor Dungeon]]>><</link>>
+<br>
+
+:: Manor Dungeon Vault Wake Plains [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<tentacleworldend>>
+<<if $mo_vault_dressed>>
+	你穿好衣服，扶着墙站起来。
+	<br><br>
+	<<unset $mo_vault_dressed>>
+	<<link [[继续|Manor Dungeon]]>><</link>>
+	<br>
+<<else>>
+	你从紫色的雾气里醒来。金库的地面上散落着你的衣服，像是被谁随手丢在那里。
+	<br><br>
+	<<link [[穿上衣服|Manor Dungeon Vault Wake Plains]]>><<storeon "hookah">><<set $mo_vault_dressed to true>><</link>>
+	<br>
+<</if>>

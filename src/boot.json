@@ -1,6 +1,6 @@
 {
 	"name": "ManorInheritance",
-	"version": "1.1.10",
+	"version": "1.1.14",
 	"styleFileList": [],
 	"scriptFileList": [
 		"game/ManorInheritance/js/mo.js"
@@ -10,6 +10,7 @@
 		"game/ManorInheritance/twee/20-inheritance.twee",
 		"game/ManorInheritance/twee/30-mansion.twee",
 		"game/ManorInheritance/twee/32-paintings.twee",
+		"game/ManorInheritance/twee/34-dungeon.twee",
 		"game/ManorInheritance/twee/40-test.twee"
 	],
 	"imgFileList": [],
@@ -238,6 +239,18 @@
 					"passage": "Hopeless Cycle End",
 					"findString": "<<set $location to \"museum\">>\n<<effects>><<npc Winter>><<person1>>",
 					"replace": "<<set $location to \"museum\">>\n<<effects>><<npc Winter>><<person1>>\n<<if MO.paintingRecall()>><span class=\"blue\">记忆里的展厅暗了下去，温特的声音从很远的地方传来。</span><br><br><</if>>"
+				},
+				{
+					"_comment1": "金库：加入烟雾入口，并让庄园主人返回 mod 地牢",
+					"passage": "Mansion Dungeon Vault",
+					"findString": "<<link [[离开|Mansion Dungeon]]>><</link>>\n<br>",
+					"replace": "<<if MO.isOwner()>>\n\t<<icon \"avery-vault.png\">><<link [[凝视金库深处的雾|Manor Dungeon Vault Smoke]]>><</link>>\n\t<br>\n\t<<link [[离开|Manor Dungeon]]>><</link>>\n<<else>>\n\t<<link [[离开|Mansion Dungeon]]>><</link>>\n<</if>>\n<br>"
+				},
+				{
+					"_comment1": "触手平原：从金库进入时返回金库",
+					"passage": "Tentacle Plains",
+					"findString": "\t<<if $tentnorth is 0 and $tenteast is 0>>\n\t\t<<if $tentacleEntrance is \"mirror\">>",
+					"replace": "\t<<if $tentnorth is 0 and $tenteast is 0>>\n\t\t<<if $tentacleEntrance is \"vault\">>\n\t\t\t金库的金属门在雾里若隐若现。\n\t\t\t<br>\n\t\t\t<<icon \"avery-vault.png\">><<link [[返回金库|Manor Dungeon Vault Wake Plains]]>><</link>>\n\t\t<<elseif $tentacleEntrance is \"mirror\">>"
 				}
 			]
 		}

@@ -500,6 +500,17 @@
 		return (n < 0 ? "-£" : "£") + pounds;
 	};
 
+	/* 与 DoL-cummilk 兼容：给瓶装母乳/精液打上“风味自制奶”计数。
+	   该 mod 会在厨房消耗食材时读取 foodstuff[...].cummilkamount，
+	   并把标记传给做出来的料理；未安装时直接跳过。 */
+	MO.cummilkTag = function (item, count) {
+		if (typeof window.findPathCummilk !== "function") return;
+		const fs = V.foodstuff;
+		if (!fs || !fs[item]) return;
+		const n = Number(count) || 1;
+		fs[item].cummilkamount = (Number(fs[item].cummilkamount) || 0) + n;
+	};
+
 	/* 画作对应的“故事名”与陈列室专用回忆入口 */
 	MO.paintingStoryNames = {
 		paintingward: "渗血庇护",
@@ -517,6 +528,19 @@
 		if (key === "paintingward") return "Manor Ward Story";
 		if (key === "paintingsnake") return "Museum Hopeless Cycle Story";
 		return "";
+	};
+
+	/* 庄园花园脏乱对劳作的疲劳惩罚系数 */
+	MO.gardenTiredFactor = function () {
+		const d = MO.dirtOf("garden");
+		if (d >= 4) return 2;
+		if (d >= 3) return 1.5;
+		return 1;
+	};
+
+	/* 当前是否在庄园花园里劳作 */
+	MO.inManorGarden = function () {
+		return !!(MO.isOwner() && V.location === "avery_mansion" && V.bus === "avery_garden");
 	};
 
 	/* 当前是否处于“在陈列室回忆画作”的剧情里 */
@@ -652,6 +676,42 @@
 			};
 		}
 
+		/* 庄园花园：按脏乱度放大耕种/施肥/浇水的疲劳 */
+		(function () {
+			const mac = S.Macro.get("tiredness");
+			if (!mac || mac.__moGardenWrapped) return;
+			const orig = mac.handler;
+			mac.__moGardenWrapped = true;
+			mac.handler = function () {
+				try {
+					if (MO.inManorGarden() && this.args && this.args.length) {
+						const f = MO.gardenTiredFactor();
+						if (f !== 1) {
+							const n = Number(this.args[0]);
+							if (isFinite(n)) this.args[0] = n * f;
+						}
+					}
+				} catch (e) { /* ignore */ }
+				return orig.apply(this, arguments);
+			};
+		})();
+
+		/* 从金库进入触手森林时，醒来后回到金库而不是水烟馆 */
+		(function () {
+			const mac = S.Macro.get("tentacle_forest_end_scene");
+			if (!mac || mac.__moVaultWrapped) return;
+			const orig = mac.handler;
+			mac.__moVaultWrapped = true;
+			mac.handler = function () {
+				if (V.tentacleEntrance === "vault") {
+					const frag = S.Wikifier.wikifyEval('雾气散去，你重新踩在金库冰冷的金属地面上。<br><br><<link [[继续|Manor Dungeon Vault Wake]]>><</link>>');
+					if (frag && this.output) this.output.appendChild(frag);
+					return;
+				}
+				return orig.apply(this, arguments);
+			};
+		})();
+
 		wrap("avery_mansion", function () {
 			if (MO.isOwner() && V.avery_mansion) {
 				V.avery_mansion.schedule = "away";
@@ -779,9 +839,9 @@
 				delete V.boughtItem;
 				const text = [
 					"",
-					"店员记下地址。第二天，一只装着过滤器和石子的平价鱼缸被送进庄园车库，靠墙安放好了。",
-					"店员记下地址。几天后，一只带标准装饰的高级鱼缸被送进庄园车库，灯光和造景都恰到好处。",
-					"店员记下地址。几天后，一只装饰着异国造景的奢华鱼缸被送进庄园车库，几乎占满了整面墙。",
+					"店员记下地址。装着过滤器和石子的平价鱼缸很快就会被送进庄园车库并靠墙安放。",
+					"店员记下地址。带有标准装饰的高级鱼缸很快就会被送进庄园车库并靠墙安放。",
+					"店员记下地址。有着异国风情造景的奢华鱼缸很快就会被送进庄园车库并靠墙安放。",
 				][tier];
 				new S.Wikifier(this.output, "<span class=\"green\">" + text + "</span>");
 			};

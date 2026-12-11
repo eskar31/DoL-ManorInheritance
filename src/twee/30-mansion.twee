@@ -122,10 +122,18 @@
 
 :: Manor Dungeon [nobr]
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $avery_passage to $passage>><<set $outside to 0>><<effects>><<avery_mansion>>
-你沿着螺旋楼梯走进地牢。红光仍从墙缝里渗出来，房间正中央放着那个拉肢架，绳索垂在半空，像某种还没结束的仪式。
+你沿着螺旋楼梯走进地牢。这里曾经是艾弗里借惩罚之名满足私欲的场所，但现在这间屋子的掌握者变成了你。房间正中央放着拉肢架，绳索悬在半空中，但它们再也不会成为艾弗里束缚你人身自由的帮凶。
 <br><br>
-这里曾经是艾弗里借惩罚之名满足私欲的场所。现在它只是一个空荡荡的房间，空气里还残留着蜡和皮革的气味。
+房间的角落里摆放着两台古怪的机器，你以前从未留意过它们。
 <br><br>
+<<set _milkerLabel to $mo_milker_seen ? "查看挤奶机" : "查看那台连接着液体容器的机器">>
+<<farmicon "milk">><<link _milkerLabel "Manor Dungeon Milker">><</link>>
+<br>
+<<set _machineLabel to $mo_machine_seen ? "查看性爱机器" : "查看那台固定着棍状物的机器">>
+<<mysteryicon>><<link _machineLabel "Manor Dungeon Machine">><</link>>
+<br>
+<<icon "avery-vault.png">><<link [[走进金库|Mansion Dungeon Vault]]>><</link>>
+<br>
 <<icon "avery-study.png">><<link [[回书房|Mansion Study]]>><</link>>
 <br>
 
@@ -281,12 +289,22 @@
 
 :: Manor Garden Orange [nobr]
 <<effects>><<set $daily.avery.oranges to true>>
+<<set _dirt to MO.dirtOf("garden")>>
 <<tendingdifficulty 1 300>>
 <<if $tendingSuccess>>
 	<<wearProp "orange basket">>
-	<<tending_pick orange 5 20>>
+	<<if _dirt gte 4>><<tending_pick orange 2 10>><<elseif _dirt is 3>><<tending_pick orange 4 16>><<else>><<tending_pick orange 5 20>><</if>>
 	<br><br>
 	你抱着一兜橙子从树上滑下来，衣角沾了点树皮的碎屑。
+	<<if _dirt gte 3>>
+		<br>
+		<<if _dirt gte 4>>
+			<<if random(1, 2) is 1>>有些橙子已经烂掉了。<<else>>有不少橙子都不像能食用的样子。<</if>>
+		<<else>>
+			<<if random(1, 2) is 1>>花园太久没打理了，有几个橙子表皮上都有了被虫蛀出来的洞。<<else>>有些橙子都遭了虫子的殃。<</if>>
+		<</if>>
+		| <span class="red">橙子减少</span>
+	<</if>>
 <<else>>
 	你踩上低处的枝干，伸手去够最高处的橙子，却脚下一滑，重重地摔在草地上。
 	<<pain 6>><<gpain>>
