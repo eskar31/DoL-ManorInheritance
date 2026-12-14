@@ -24,7 +24,7 @@
 
 ## 安装
 
-1. 在游戏的 **Mod 管理器** 中选择“安装 Mod”，选中 `ManorInheritance.zip`。
+1. 在游戏的 **Mod 管理器** 中选择“载入文件”，选中 `ManorInheritance.zip`。
 2. 重启游戏。
 3. 更新时删除旧版 `ManorInheritance`，安装新 zip 后重启即可；存档兼容。
 
