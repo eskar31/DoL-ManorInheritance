@@ -14,7 +14,7 @@
 <</if>>
 <<effects>>
 
-<<if $wraith.nightmare is 2 and Time.isBloodMoon()>>
+<<if $wraith.nightmare is 2 and Time.isBloodMoon() and !MO.vigoRelief()>>
 	<<sleepeffects>>
 	你梦见一个美丽的身影。祂披着白色的外衣，站在红色的月亮之下。祂向你张开双臂，做出欢迎的姿态。当你走近时，你能感受到祂的目光正深深地扎进了你的思维里。
 	<br><br>
@@ -31,21 +31,28 @@
 	<br>
 <<else>>
 	<<wakingEffects $sleepHoursTotal>>
+	<<set _vigoPurity to MO.vigoRelief() and !$daily.mo_vigo_purity>>
+	<<if _vigoPurity>><<set $daily.mo_vigo_purity to true>><<purity 1>><</if>>
 	<<if ["dryheaving","nausea"].includes(_wakingEffect)>>
 		<br><br>
-		你睡得很安稳，但你现在有些许不舒服。
+		你睡得很安稳，但你现在有些许不舒服。<<if _vigoPurity>><<gpurity>><</if>>
 		<br><br>
 	<<elseif $nightmares gte 1 and $controlled is 0>>
-		<<if _wakingEffect>>梦见<<else>>梦到自己正被<</if>>一个<<if ["haunt", "despair"].includes($wraith.state) and $rng lte 25>>苍白<<else>>黑暗<</if>>而可怕的东西追杀。
+		<<if _wakingEffect>>梦见<<else>>梦到自己正被<</if>>一个<<if ["haunt", "despair"].includes($wraith.state) and $rng lte 25>>苍白<<else>>黑暗<</if>>而可怕的东西追杀。<<if _vigoPurity>><<gpurity>><</if>>
 		<br><br>
 	<<else>>
 		<<if ($specialClothesEffects.bimbo.total gte random(100,1000) || $specialClothesEffects.pimp.total gte random(100,1000)) or $arousal gte ($arousalmax / 10) * 9>>
-			<<wetDream>>
+			<<wetDream>><<if _vigoPurity>><<gpurity>><</if>>
 		<<elseif !_wakingEffect>>
-			你睡得很香。
+			<<if Time.isBloodMoon() and MO.vigoRelief() and (Number($angelbuild) gt 50 or Number($angel) gt 2)>>
+				墙上的浮雕舒展祂的羽翼，庇佑着你的安眠。
+				<br>
+			<</if>>
+			你睡得很香。<<if _vigoPurity>><<gpurity>><</if>>
 			<br><br>
 		<<else>>
 			<br><br>
+			<<if _vigoPurity>><<gpurity>><</if>>
 		<</if>>
 	<</if>>
 
@@ -124,7 +131,13 @@
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $avery_passage to $passage>><<set $outside to 0>><<effects>><<avery_mansion>>
 你沿着螺旋楼梯走进地牢。这里曾经是艾弗里借惩罚之名满足私欲的场所，但现在这间屋子的掌握者变成了你。房间正中央放着拉肢架，绳索悬在半空中，但它们再也不会成为艾弗里束缚你人身自由的帮凶。
 <br><br>
-房间的角落里摆放着两台古怪的机器，你以前从未留意过它们。
+<<if $mo_milker_seen and $awareness gte 400 and $mo_machine_seen>>
+	房间的角落里摆放着那台自动挤奶机和那台性爱机器。你已经知道它们各自的用途，也清楚艾弗里把它们留在这里不是为了什么正经事。
+<<elseif ($mo_milker_seen and $awareness gte 400) or $mo_machine_seen>>
+	房间的角落里摆放着两台机器，其中一台你已经知道是什么，另一台仍然让人摸不着头脑。
+<<else>>
+	房间的角落里摆放着两台古怪的机器，你以前从未留意过它们。
+<</if>>
 <br><br>
 <<set _milkerLabel to $mo_milker_seen ? "查看挤奶机" : "查看那台连接着液体容器的机器">>
 <<farmicon "milk">><<link _milkerLabel "Manor Dungeon Milker">><</link>>
@@ -213,7 +226,7 @@
 <<museumPaintingText>>
 <<set _key to $mo_painting_key>>
 <<set _text to (_museumPaintingText or {})[_key]>>
-<<if !_key or !($avery_mansion and $avery_mansion.paintings)>>
+<<if !_key or !($avery_mansion and $avery_mansion.paintings) or (!MO.paintingKnown(_key) and !MO.paintingAutoMatch())>>
 	温特翻了翻清单，没有找到你要的副本。
 <<else>>
 	<<set _name to MO.paintingName(_key) or (((_text and (_text.journalName or _text.name)) or _key) + "").replace("画作", "")>>
@@ -266,19 +279,22 @@
 
 :: Manor Dining Eat [nobr]
 <<set $location to "avery_mansion">><<set $bus to "avery_dining">><<effects>>
-<<set _foods to MO.foodList()>>
+<<set _foods to MO.foodEntries()>>
 <<if _foods.length is 0>>
 	你身上没有可以在这里吃的东西。
 	<br><br>
 <<else>>
 	你把随身携带的食物摆在餐桌上。银质餐具反射着窗外的光。
 	<br><br>
-	<<for _id range _foods>>
-		<<capture _id, _t>>
-			<<set _n to $foodstuff[_id].amount>>
-			<<set _t to MO.foodTime(_id)>>
-			<<set _label to MO.foodVerb(_id) + MO.foodName(_id) + "(0:" + ("0" + _t).slice(-2) + " 你携带着" + _n + "份)">>
-			<<foodstufficon _id>><<link _label "Manor Dining Eat">><<mo_eat _id>><<pass _t>><</link>><<mo_food_notes _id>>
+	<<for _entry range _foods>>
+		<<set _id to _entry.id>>
+		<<set _cum to _entry.cummilk>>
+		<<set _n to _entry.amount>>
+		<<set _t to MO.foodTime(_id)>>
+		<<set _prefix to _cum ? "含风味自制乳的" : "">>
+		<<set _label to MO.foodVerb(_id) + _prefix + MO.foodName(_id) + "(0:" + ("0" + _t).slice(-2) + " 你携带着" + _n + "份)">>
+		<<capture _id, _cum, _t>>
+			<<foodstufficon _id>><<link _label "Manor Dining Eat">><<mo_eat _id _cum>><<pass _t>><</link>><<mo_food_notes _id _cum>>
 			<br>
 		<</capture>>
 	<</for>>
@@ -339,4 +355,44 @@
 <span class="green">接下来一周，庄园各处的脏乱度都不会上升。</span>
 <br><br>
 <<link [[回大厅|Orphanage]]>><</link>>
+<br>
+
+
+:: Manor Vigo Relief Ask [nobr]
+<<set $location to "temple">><<set $outside to 0>><<temple_effects>><<effects>><<npc Jordan>><<person1>>
+你希望在自己的居所里也能供奉教会所敬奉的天使，让信仰的虔诚不只留在神殿里。你向约旦提起了这件事。
+<br><br>
+约旦安静地听完，随后微微颔首，为你的虔诚表示肯定。“祂的注视并不只停留在神殿里。”她说，“如果你愿意，我可以请人制作一块壁挂式的天使浮雕挂在你的卧室。这样即使你不在神殿入眠，也能受到祂的庇佑。”
+<br><br>
+你点了点头。约旦说浮雕会尽快送到庄园，安装的事交给神殿的人就好。
+<<set $avery_mansion.vigo_relief to true>>
+<br><br>
+<<link [[继续|Temple]]>><<endevent>><</link>>
+<br>
+
+:: Manor Pool Sunbathe [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_pool">><<set $outside to 1>><<effects>>
+你躺在泳池边的躺椅上，让阳光落在皮肤上。水面反射的光斑在池壁上晃动，周围只有风吹过树叶的声音。
+<br><br>
+<<if hasSexStat("exhibitionism", 2)>>
+	如果你不穿衣服的话，可能感觉会更好……
+	<br><br>
+	<<baskicon>><<link [[脱光|Manor Pool Sunbathe Nude]]>><<set $stress -= 40>><<upperstrip>><<lowerstrip>><</link>><<exhibitionist2>><<lstress>>
+	<br>
+<</if>>
+<<ind>><<link [[离开|Mansion Pool]]>><</link>>
+<br>
+
+:: Manor Pool Sunbathe Nude [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_pool">><<set $outside to 1>><<effects>>
+你脱光衣服，重新躺回躺椅。阳光毫无遮挡地落在你裸露的皮肤上，暖意一点点渗进身体里。
+<br><br>
+<<if Time.dayState is "day" and !Weather.isOvercast>>
+	<<baskicon>><<link [[继续 (0:30)|Manor Pool Sunbathe Nude]]>><<pass 30>><<set $stress -= 10>><</link>><<lstress>><<run Skin.tanningGainOutput(Skin.getTanningFactor().result, 45)>>
+	<br>
+<<else>>
+	太阳已经落下了。
+	<br><br>
+<</if>>
+<<dressasyouwereicon>><<link [[停止|Mansion Pool]]>><<clotheson>><</link>>
 <br>

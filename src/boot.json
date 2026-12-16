@@ -1,6 +1,6 @@
 {
 	"name": "ManorInheritance",
-	"version": "1.1.14",
+	"version": "1.1.15",
 	"styleFileList": [],
 	"scriptFileList": [
 		"game/ManorInheritance/js/mo.js"
@@ -245,6 +245,18 @@
 					"passage": "Mansion Dungeon Vault",
 					"findString": "<<link [[离开|Mansion Dungeon]]>><</link>>\n<br>",
 					"replace": "<<if MO.isOwner()>>\n\t<<icon \"avery-vault.png\">><<link [[凝视金库深处的雾|Manor Dungeon Vault Smoke]]>><</link>>\n\t<br>\n\t<<link [[离开|Manor Dungeon]]>><</link>>\n<<else>>\n\t<<link [[离开|Mansion Dungeon]]>><</link>>\n<</if>>\n<br>"
+				},
+				{
+					"_comment1": "神殿：庄园卧室加装维戈浮雕选项",
+					"passage": "Temple Jordan",
+					"findString": "<<getouticon>><<link [[离开|Temple]]>><<endevent>><</link>>",
+					"replace": "<<if MO.isOwner() and ($temple_rank is \"monk\" or $temple_rank is \"priest\") and !MO.vigoRelief()>>\n\t<<templeicon \"statue\">><<link [[请求在庄园卧室加装天使浮雕|Manor Vigo Relief Ask]]>><</link>>\n\t<br>\n<</if>>\n<<getouticon>><<link [[离开|Temple]]>><<endevent>><</link>>"
+				},
+				{
+					"_comment1": "触手森林苏醒：未解锁水烟馆时的替代文本",
+					"passage": "Tentacle Forest Wake",
+					"findString": "你想起了水烟馆，并意识到你能感知两具躯体。一个在触手森林里，另一个正躺在垫子上。",
+					"replace": "<<if $hookah_state gte 1>>\n\t你想起了水烟馆，并意识到你能感知两具躯体。一个在触手森林里，另一个正躺在垫子上。\n<<else>>\n\t你意识到这似乎是通过某种幻觉让你的精神超脱于肉体独自来到这诡异的地方。你意识到你能感知两具躯体：一个在触手森林里，另一个正躺在垫子上。\n<</if>>"
 				},
 				{
 					"_comment1": "触手平原：从金库进入时返回金库",

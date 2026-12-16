@@ -260,6 +260,8 @@
 		if ((V.mo_state === "bailey" || V.mo_state === "lost") && !V.wardrobe_residential_alleys) {
 			V.wardrobe_residential_alleys = 1;
 		}
+		/* 自动匹配关闭时清掉新增画作副本，避免旧存档残留 */
+		if (!MO.paintingAutoMatch()) MO.clearExtraPaintingCopies();
 		/* 回忆标记只在庄园线生效：离开庄园去了博物馆就清掉，避免中断后残留 */
 		const S = window.SugarCube;
 		if (S && S.State && S.State.passage === "Museum" && V.mo_painting_memory) {
@@ -388,16 +390,39 @@
 		return !!(item && item.cummilkamount !== undefined && item.cummilkamount >= 1);
 	};
 
+	/* 把同一格食物拆成“普通”和“含风味自制乳”两份独立条目 */
+	MO.foodEntries = function () {
+		const out = [];
+		MO.foodList().forEach(function (id) {
+			const item = V.foodstuff[id] || {};
+			const total = Number(item.amount) || 0;
+			const tagged = Math.min(total, Number(item.cummilkamount) || 0);
+			const regular = total - tagged;
+			if (regular >= 1) out.push({ id: id, cummilk: 0, amount: regular });
+			if (tagged >= 1) out.push({ id: id, cummilk: 1, amount: tagged });
+		});
+		return out;
+	};
+
 	/* More Useful Foodstuff 兼容 */
 	MO.muf = function () {
 		const m = window.setup && setup.FoodEffectsExpanded;
 		return (m && typeof m.eat === "function") ? m : null;
 	};
 
-	/* 进食：MUF 存在时交给它扣除数量并结算自身效果，本 mod 再叠加售价增益 */
-	MO.eatFood = function (id) {
+	/* 进食：MUF 存在时交给它扣除数量并结算自身效果，本 mod 再叠加售价增益。
+	   cummilk 为真时吃的是“含风味自制乳”的那一份，同时扣除 cummilkamount。 */
+	MO.eatFood = function (id, cummilk) {
+		cummilk = Number(cummilk) || 0;
 		if (!MO.foodKind(id)) return { ok: false, message: "这东西没法直接吃。" };
-		if (Number((V.foodstuff[id] || {}).amount) < 1) return { ok: false, message: "你已经没有这个了。" };
+		const item = V.foodstuff[id] || {};
+		const total = Number(item.amount) || 0;
+		const tagged = Math.min(total, Number(item.cummilkamount) || 0);
+		if (cummilk) {
+			if (tagged < 1) return { ok: false, message: "你已经没有这个了。" };
+		} else if (total - tagged < 1) {
+			return { ok: false, message: "你已经没有这个了。" };
+		}
 		const muf = MO.muf();
 		let mufMessage = "";
 		if (muf) {
@@ -405,8 +430,9 @@
 			if (!r || !r.ok) return r || { ok: false, message: "你现在吃不下。" };
 			mufMessage = r.message || "";
 		} else {
-			V.foodstuff[id].amount -= 1;
+			item.amount = total - 1;
 		}
+		if (cummilk) item.cummilkamount = Math.max(0, (Number(item.cummilkamount) || 0) - 1);
 		const val = MO.foodValue(id);
 		const kind = MO.foodKind(id);
 		if (kind === "sweet" || kind === "fruit") {
@@ -416,19 +442,20 @@
 		}
 		const drunk = MO.foodDrunk(id);
 		if (drunk) V.drunk = Math.min(10000, Number(V.drunk || 0) + drunk);
-		if (MO.isCummilk(id)) V.arousal = Math.min(Number(V.arousalmax) || 10000, Number(V.arousal || 0) + 300);
+		if (cummilk) V.arousal = Math.min(Number(V.arousalmax) || 10000, Number(V.arousal || 0) + 300);
 		return { ok: true, message: mufMessage };
 	};
 
 	/* 进食 buff 说明文字 */
-	MO.foodBuffText = function (id) {
+	MO.foodBuffText = function (id, cummilk) {
+		cummilk = Number(cummilk) || 0;
 		const kind = MO.foodKind(id);
 		const val = MO.foodValue(id);
 		const parts = [];
 		if (kind === "sweet" || kind === "fruit") parts.push("疲劳 -" + val);
 		else parts.push("压力 -" + val);
 		if (MO.foodDrunk(id)) parts.push("醉酒 +" + MO.foodDrunk(id));
-		if (MO.isCummilk(id)) parts.push("兴奋 +300");
+		if (cummilk) parts.push("兴奋 +300");
 		return parts.join("，");
 	};
 
@@ -479,6 +506,73 @@
 	};
 
 	MO.paintingFallbackPrice = 20000;
+
+	/* 仅这两个画作属于本体画作；其余 key 视为本体/mod 新增画作 */
+	MO.paintingKnown = function (key) {
+		return key === "paintingward" || key === "paintingsnake";
+	};
+
+	/* 实验性：自动匹配新增画作，默认关闭，保存在本机 localStorage */
+	MO.paintingAutoMatch = function () {
+		try {
+			return window.localStorage.getItem("mo_painting_automatch") === "1";
+		} catch (e) {
+			return false;
+		}
+	};
+
+	/* 关闭自动匹配时清除所有新增画作副本（不退款） */
+	MO.clearExtraPaintingCopies = function () {
+		const p = V.avery_mansion && V.avery_mansion.paintings;
+		if (!p) return;
+		Object.keys(p).forEach(function (k) {
+			if (!MO.paintingKnown(k)) delete p[k];
+		});
+	};
+
+	MO.setPaintingAutoMatch = function (on) {
+		try {
+			window.localStorage.setItem("mo_painting_automatch", on ? "1" : "0");
+		} catch (e) { /* ignore */ }
+		if (!on) MO.clearExtraPaintingCopies();
+	};
+
+	/* 简单的确定/取消弹窗：优先使用游戏自带的 SweetAlert2，否则退回原生 confirm */
+	MO.confirm = function (text, callback) {
+		const done = function (ok) {
+			try { callback(!!ok); } catch (e) { /* ignore */ }
+		};
+		try {
+			const sw = window.Swal || window.swal;
+			if (sw && typeof sw.fire === "function") {
+				sw.fire({
+					title: "实验性功能",
+					text: text,
+					icon: "warning",
+					showCancelButton: true,
+					confirmButtonText: "确定",
+					cancelButtonText: "取消",
+				}).then(function (r) { done(!!(r && r.isConfirmed)); }).catch(function () { done(false); });
+				return;
+			}
+		} catch (e) { /* ignore */ }
+		done(window.confirm(text));
+	};
+
+	/* 卧室是否已安装维戈浮雕 */
+	MO.vigoRelief = function () {
+		return !!(V.avery_mansion && V.avery_mansion.vigo_relief);
+	};
+
+	/* 玩家是否已知道神殿天使的名字“维戈”：见到主教（$per_npc.bishop）或得知主教身份（$temple_confessor_intro） */
+	MO.knowsVigo = function () {
+		return !!(V.temple_confessor_intro || (V.per_npc && V.per_npc.bishop));
+	};
+
+	/* 当前是否处于自愿的高档位机器遭遇中（用于避免误伤其他场景的誓言判定） */
+	MO.machineVowGuard = function () {
+		return !!(V.mo_machine_vow_guard && !V.mo_machine_hostile && V.enemytype === "machine" && V.machine);
+	};
 
 	MO.paintingName = function (key) {
 		const custom = (typeof setup !== "undefined" && setup.moPaintingNames) || V.mo_painting_names;
@@ -776,6 +870,28 @@
 			};
 		})();
 
+		/* 自愿的高档位机器遭遇不会打破神殿贞洁誓言；失控的非自愿遭遇不受影响 */
+		wrap("takeTempleVirginity", function () {
+			if (MO.machineVowGuard()) return true;
+		});
+		(function () {
+			const mac = S.Macro.get("takeVirginity");
+			if (!mac || mac.__moVowWrapped) return;
+			const orig = mac.handler;
+			mac.__moVowWrapped = true;
+			mac.handler = function () {
+				const v = V.player && V.player.virginity;
+				if (!MO.machineVowGuard() || !v || v.temple !== true) return orig.apply(this, arguments);
+				const prev = v.temple;
+				v.temple = "mo_machine_guard";
+				try {
+					return orig.apply(this, arguments);
+				} finally {
+					v.temple = prev;
+				}
+			};
+		})();
+
 		wrap("avery_housework_check", function () {
 			if (!MO.isOwner()) return false;
 			new S.Wikifier(this.output, "<<set _avery_housework_count to true>>");
@@ -861,6 +977,32 @@
 						if (/^贝利/.test(txt) && txt.indexOf("欠下的") >= 0) li.remove();
 					});
 				}
+				return r;
+			};
+		})();
+
+		/* 侧边栏“选项”弹窗里追加一个“模组”页签 */
+		(function () {
+			const mac = S.Macro.get("titleOptions");
+			if (!mac || mac.__moTabbed) return;
+			const orig = mac.handler;
+			mac.__moTabbed = true;
+			mac.handler = function () {
+				const r = orig.apply(this, arguments);
+				try {
+					if (this.output && this.output.querySelector) {
+						const tabs = this.output.querySelector("#overlayTabs");
+						if (tabs && !tabs.querySelector(".mo-options-tab")) {
+							const holder = document.createElement("span");
+							holder.className = "mo-options-tab";
+							const frag = S.Wikifier.wikifyEval('<<button "模组">><<toggleTab>><<replace #customOverlayContent>><<mo_options>><</replace>><</button>>');
+							if (frag) {
+								holder.appendChild(frag);
+								tabs.appendChild(holder);
+							}
+						}
+					}
+				} catch (e) { /* ignore */ }
 				return r;
 			};
 		})();

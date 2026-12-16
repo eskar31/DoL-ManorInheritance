@@ -24,6 +24,10 @@
 					<span class="purple">床单有股怪味，你不太想钻进被窝。</span>
 					<br>
 				<</if>>
+				<<if MO.vigoRelief()>>
+					床头的墙上挂着一幅<<if MO.knowsVigo()>>维戈的浮雕<<else>>六臂六翼的天使浮雕<</if>>，祂的目光似乎环顾着整个庄园卧室。在祂的注视下，你感到温暖和安全。
+					<br>
+				<</if>>
 				<<icon "avery-bedroom.png">><<link [[脱掉衣服上床|Mansion Bed]]>><<undressSleep "Mansion Bed">><</link>>
 				<br>
 				<<listsleepoutfits "Mansion Bed">>
@@ -50,7 +54,13 @@
 				<<if MO.dirtOf("pool") gte 4>>
 					<span class="red">池水浑浊得看不见底，你不想下去。</span>
 				<<else>>
-					<<swimicon "dive">><<link [[潜水|Mansion Pool Dive]]>><</link>>
+					<<swimicon>><<link [[游泳|Mansion Pool Dive]]>><</link>>
+					<br>
+					<<if Time.dayState is "day" and !Weather.isOvercast>>
+						<<set _tanning to Skin.getTanningFactor()>>
+						<<baskicon>><<link [[晒日光浴 (0:30)|Manor Pool Sunbathe]]>><<pass 30>><<set $stress -= 10>><</link>><<lstress>><<tanningGainOutput _tanning.result 45>>
+						<br>
+					<</if>>
 				<</if>>
 				<br>
 				<<mo_pool_clothes>>
@@ -113,7 +123,7 @@
 				<<if $avery_mansion and $avery_mansion.paintings>>
 					<<museumPaintingText>>
 					<<for _cKey, _cOwn range $avery_mansion.paintings>>
-						<<if _cOwn>>
+						<<if _cOwn and (MO.paintingKnown(_cKey) or MO.paintingAutoMatch())>>
 							<<set _cText to (_museumPaintingText or {})[_cKey]>>
 							<<set _cName to MO.paintingName(_cKey) or (((_cText and (_cText.journalName or _cText.name)) or _cKey) + "").replace("画作", "")>>
 							<<set _cLabel to "欣赏《" + _cName + "》这幅画 (0:01)">>
@@ -224,7 +234,7 @@
 		<<museumPaintingText>>
 		<<if $museumAntiques and $museumAntiques.paintings>>
 			<<for _pKey, _pState range $museumAntiques.paintings>>
-				<<if _pState is "museum" and !MO.paintingCopy(_pKey) and MO.paintingHeard(_pKey)>>
+				<<if _pState is "museum" and !MO.paintingCopy(_pKey) and MO.paintingHeard(_pKey) and (MO.paintingKnown(_pKey) or MO.paintingAutoMatch())>>
 					<<set _pText to (_museumPaintingText or {})[_pKey]>>
 					<<set _pName to MO.paintingName(_pKey) or (((_pText and (_pText.journalName or _pText.name)) or _pKey) + "").replace("画作", "")>>
 					<<set _pLabel to "为庄园陈列室购买《" + _pName + "》的副本 (" + MO.moneyText(MO.paintingPrice(_pKey)) + ")">>
@@ -241,6 +251,7 @@
 /* 餐厅菜单里“| - 疲劳”这类提示 */
 <<widget "mo_food_notes">>
 	<<set _id to _args[0]>>
+	<<set _cum to Number(_args[1]) or 0>>
 	<<set _kind to MO.foodKind(_id)>>
 	<<if _kind is "sweet" or _kind is "fruit">>
 		<<note "- 疲劳" "green">>
@@ -248,14 +259,15 @@
 		<<note "- 压力" "green">>
 	<</if>>
 	<<if MO.foodDrunk(_id)>><<note "+ 醉酒" "pink">><</if>>
-	<<if MO.isCummilk(_id)>><<note "+ 性奋" "pink">><</if>>
+	<<if _cum>><<note "+ 性奋" "pink">><</if>>
 <</widget>>
 
 <<widget "mo_eat">>
 	<<set _id to _args[0]>>
-	<<set _res to MO.eatFood(_id)>>
+	<<set _cum to Number(_args[1]) or 0>>
+	<<set _res to MO.eatFood(_id, _cum)>>
 	<<if _res and _res.ok>>
-		你吃掉了<<print MO.foodName(_id)>>。<<print MO.foodBuffText(_id)>>
+		你吃掉了<<if _cum>>含风味自制乳的<</if>><<print MO.foodName(_id)>>。<<print MO.foodBuffText(_id, _cum)>>
 		<<if _res.message>>
 			<br><br><<= _res.message>>
 		<</if>>
@@ -366,4 +378,42 @@
 			<</if>>
 		<</if>>
 	<</if>>
+<</widget>>
+
+
+:: Widgets Manor Options [widget]
+<<widget "mo_options">>
+	<div class="settingsGrid">
+		<div class="settingsHeader options"><span class="gold">庄园继承</span></div>
+		<div class="settingsToggleItem">
+			<label>
+				<<if MO.paintingAutoMatch()>>
+					<input type="checkbox" id="mo-painting-automatch" class="macro-checkbox" checked>
+				<<else>>
+					<input type="checkbox" id="mo-painting-automatch" class="macro-checkbox">
+				<</if>>
+				<span class="red">[实验性内容]</span> 陈列室画作副本自动匹配本体或 mod 新增画作
+			</label>
+		</div>
+	</div>
+	<<script>>
+		(function () {
+			var $ = window.jQuery;
+			if (!$) return;
+			$(document).off("change.moAutopaint", "#mo-painting-automatch").on("change.moAutopaint", "#mo-painting-automatch", function () {
+				var cb = this;
+				if (cb.checked) {
+					MO.confirm("此功能可能会存在空引用导致无效并报错等问题，以及新增画作欣赏时没有陈列室专属引入文本而是直接转到博物馆温特讲述场景的引入文本，观感上可能会有割裂感", function (ok) {
+						if (ok) { MO.setPaintingAutoMatch(true); }
+						else { cb.checked = false; }
+					});
+				} else {
+					MO.confirm("关闭后会将新增画作副本直接清除，以免发生错误。购买画作花费的金额不会返还", function (ok) {
+						if (ok) { MO.setPaintingAutoMatch(false); }
+						else { cb.checked = true; }
+					});
+				}
+			});
+		})();
+	<</script>>
 <</widget>>

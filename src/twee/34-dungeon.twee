@@ -1,5 +1,19 @@
 /* 地牢：单人设施（挤奶机、性爱机器）与金库烟雾 */
 
+:: Widgets Manor Dungeon [widget]
+<<widget "mo_machine_cleanup">>
+	<<unbind>>
+	<<set _faceItem to ($store.face or []).find(item => item.location is "mo_machine" and !item.type.includes("gag"))>>
+	<<set _feetItem to ($store.feet or []).find(item => item.location is "mo_machine" and item.name isnot "ropes")>>
+	<<run $store.face = ($store.face or []).filter(x => x.location !== "mo_machine")>>
+	<<run $store.feet = ($store.feet or []).filter(x => x.location !== "mo_machine")>>
+	<<if _faceItem>><<set $worn.face to clone(_faceItem)>><<else>><<set $worn.face to clone(setup.clothes.face[0])>><</if>>
+	<<if _feetItem>><<set $worn.feet to clone(_feetItem)>><<else>><<set $worn.feet to clone(setup.clothes.feet[0])>><</if>>
+	<<set $carried.face to clone(setup.clothes.face[0])>>
+	<<set $carried.feet to clone(setup.clothes.feet[0])>>
+	<<storeon "mo_machine">><<clotheson>>
+<</widget>>
+
 :: Manor Dungeon Milker [nobr]
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<pass 1>>
 <<set $mo_milker_seen to true>>
@@ -73,14 +87,47 @@
 <br><br>
 <<orgasm>>
 <<if $lactating is 1>>
-	<<tending_give bottle_of_breast_milk 1>><<run MO.cummilkTag("bottle_of_breast_milk", 1)>>
 	<<set _milk to Math.floor(Number($milk_amount) / 2)>>
 	<<set $milk_amount to Math.max(0, Number($milk_amount) - _milk)>>
 	<<set $milk_produced_stat to (Number($milk_produced_stat) || 0) + _milk>>
-	乳汁被吸进玻璃罐，机器停下后，你得到了一瓶母乳。
+	<<set _bottles to Math.floor(_milk / 1000)>>
+	<<set _leftover to _milk - _bottles * 1000>>
+	<<if _bottles gte 1>><<tending_give bottle_of_breast_milk _bottles>><<run MO.cummilkTag("bottle_of_breast_milk", _bottles)>><</if>>
+	<<set $mo_milker_leftover to _leftover>><<set $mo_milker_kind to "breast">>
+	机器不断地给你挤奶，吮吸出它能吸到的所有东西。乳汁被吸进玻璃罐。就在你担心自己快要晕过去的时候，机器停了下来。
+	<br><br>
+	<<if _milk gte 3000>><span class="green">玻璃罐里的母乳几乎要溢出来了。</span>
+	<<elseif _milk gte 2000>><span class="teal">玻璃罐里已经装满一半的母乳。</span>
+	<<elseif _milk gte 1000>><span class="lblue">玻璃罐里已经装了大量的母乳。</span>
+	<<elseif _milk gte 300>><span class="blue">玻璃罐里已经有相当数量的母乳。</span>
+	<<elseif _milk gte 1>><span class="purple">玻璃罐里只有一点点母乳。</span>
+	<<else>><span class="red">玻璃罐里没有任何母乳。</span><</if>>
+	<br><br>
+	<<if _bottles gte 2>>
+		<span class="gold">你已经装满了<<print _bottles>>瓶母乳。</span>
+		<br><br>
+	<<elseif _bottles is 1>>
+		<span class="gold">你用母乳装满了瓶子。</span>
+		<br><br>
+	<<else>>
+		你的存量不够装满一瓶。
+		<br><br>
+	<</if>>
+	<<if _leftover gte 1>>
+		玻璃罐底还剩下<<if _leftover lte 400>>少量的<<elseif _leftover lte 750>>约半瓶的<<else>>接近一瓶的<</if>>母乳，挤奶机的自清洁程序会将它倒掉。你感觉有些浪费。
+		<<if hasSexStat("promiscuity", 4)>>
+			<br>
+			<span class="pink">你可以选择现在喝掉它。</span>
+		<</if>>
+		<br><br>
+	<</if>>
 	<<barn_img breasts>>
 	<br><br>
-	<<link [[继续|Manor Dungeon Milker]]>><<clotheson>><<machine_end>><</link>>
+	<<if _leftover gte 1 and hasSexStat("promiscuity", 4)>>
+		<<link [[喝掉剩下的母乳 (0:01)|Manor Dungeon Milker Drink]]>><<pass 1>><</link>>
+		<br>
+	<</if>>
+	<<link [[继续|Manor Dungeon Milker]]>><<set $mo_milker_leftover to 0>><<clotheson>><<machine_end>><</link>>
 <<else>>
 	你的<<breasts>>感觉更敏感了，但在机器停止工作前，你的乳头中没能流出任何乳汁。
 	<br><br>
@@ -108,19 +155,65 @@
 
 :: Manor Dungeon Milker Penis 2 [nobr]
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
-机器继续着它的工作，更猛烈地吮吸着。你感到体内涌起一股暖流。<<gggarousal>><<arousal 10000>>
+<<set _origSemen to Number($semen_amount) || 0>>
+机器继续着它罪恶的工作，更猛烈地吮吸着。你感到体内涌起一股暖流。<<gggarousal>><<arousal 10000>>
 <br><br>
 <<orgasm>>
-<<set _semen to Math.floor(Number($semen_amount) / 2)>>
-<<set $semen_amount to Math.max(0, Number($semen_amount) - _semen)>>
-<<tending_give bottle_of_semen 1>><<run MO.cummilkTag("bottle_of_semen", 1)>>
-机器把收集到的东西封进玻璃瓶。你得到了一瓶精液。
+<<set _target to Math.floor(_origSemen / 2)>>
+<<set _already to Math.max(0, _origSemen - (Number($semen_amount) || 0))>>
+<<set _semen to Math.max(_target, _already)>>
+<<if _target gt _already>><<set $semen_amount to Math.max(0, (Number($semen_amount) || 0) - (_target - _already))>><</if>>
+<<set $semen_produced_stat to (Number($semen_produced_stat) || 0) + _semen>>
+<<set _bottles to Math.floor(_semen / 1000)>>
+<<set _leftover to _semen - _bottles * 1000>>
+<<if _bottles gte 1>><<tending_give bottle_of_semen _bottles>><<run MO.cummilkTag("bottle_of_semen", _bottles)>><</if>>
+<<set $mo_milker_leftover to _leftover>><<set $mo_milker_kind to "semen">>
+机器不断地给你榨精，吮吸出它能吸到的所有东西。精液被吸进玻璃罐。就在你担心自己快要晕过去的时候，机器停了下来。
+<br><br>
+<<if _semen gte 3000>><span class="green">玻璃罐里的精液几乎要溢出来了。</span>
+<<elseif _semen gte 2000>><span class="teal">玻璃罐里已经装满一半的精液。</span>
+<<elseif _semen gte 1000>><span class="lblue">玻璃罐里装有大量精液。</span>
+<<elseif _semen gte 300>><span class="blue">玻璃罐里已经有相当数量的精液。</span>
+<<elseif _semen gte 1>><span class="purple">玻璃罐里只有一点点精液。</span>
+<<else>><span class="red">玻璃罐里没有任何精液。</span><</if>>
+<br><br>
+<<if _bottles gte 2>>
+	<span class="gold">你已经装满了<<print _bottles>>瓶精液。</span>
+	<br><br>
+<<elseif _bottles is 1>>
+	<span class="gold">你用精液装满了瓶子。</span>
+	<br><br>
+<<else>>
+	你的存量不够装满一瓶。
+	<br><br>
+<</if>>
+<<if _leftover gte 1>>
+	玻璃罐底还剩下<<if _leftover lte 400>>少量的<<elseif _leftover lte 750>>约半瓶的<<else>>接近一瓶的<</if>>精液，挤奶机的自清洁程序会将它倒掉。你感觉有些浪费。
+	<<if hasSexStat("promiscuity", 4)>>
+		<br>
+		<span class="pink">你可以选择现在喝掉它。</span>
+	<</if>>
+	<br><br>
+<</if>>
 <<barn_img penis>>
 <br><br>
-<<link [[继续|Manor Dungeon Milker]]>><<clotheson>><<machine_end>><</link>>
+<<if _leftover gte 1 and hasSexStat("promiscuity", 4)>>
+	<<link [[喝掉剩下的精液 (0:01)|Manor Dungeon Milker Drink]]>><<pass 1>><</link>>
+	<br>
+<</if>>
+<<link [[继续|Manor Dungeon Milker]]>><<set $mo_milker_leftover to 0>><<clotheson>><<machine_end>><</link>>
 <br>
 
-/* ---------- 性爱机器：常规档位（纯文本循环） ---------- */
+:: Manor Dungeon Milker Drink [nobr]
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
+你捧起玻璃罐，把底部剩下的<<if $mo_milker_kind is "breast">>母乳<<else>>精液<</if>>喝了下去。<<if $mo_milker_kind is "breast">>温热的乳汁带着淡淡的甜味，滑过喉咙时让你脸颊发烫。<<else>>温热而粘稠的液体滑过喉咙，你忍不住咳了一声。<</if>>
+<<arousal 500 "genitals">><<garousal>>
+<br>
+<<set $mo_milker_leftover to 0>>
+<<clotheson>><<machine_end>>
+<br><br>
+<<link [[继续|Manor Dungeon Milker]]>><</link>>
+<br>
 
 :: Manor Dungeon Machine [nobr]
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
@@ -189,14 +282,24 @@
 		<<case "breakFree">>
 			你试图挣脱束缚。
 			<<if $mo_machine.actionSuccess>>
-				<span class="green">它们变松了一些。</span>
+				<<switch $mo_machine.breakFreeSuccess>>
+					<<case 1 2>><span class="green">它们变松了一些。</span>
+					<<case 3>><span class="green">它们差不多要掉了！</span>
+					<<default>><span class="green">你挣脱出了手臂！</span>
+				<</switch>>
 			<<else>>
 				<span class="red">它们牢牢地固定在你身上。</span>徒劳的尝试为你带来了额外的疼痛。 | <span class="red">+ 疼痛</span>
 			<</if>>
 	<</switch>>
 <</if>>
 <br><br>
-<<if $mo_machine.time lte 0 or $mo_machine.breakFreeSuccess gte 4>>
+<<if $mo_machine.breakFreeSuccess gte 4>>
+	<br>
+	绑住你的东西哐当作响地掉在地上。<<if $mo_machine_blind>>你迅速扯下口塞和眼罩，将自己从机器的束缚中解脱。<<else>>你迅速从机器的束缚中解脱。<</if>> <<mo_machine_cleanup>>
+	<br><br>
+	<<unset $mo_machine>><<unset $mo_machine_blind>>
+	<<link [[继续|Manor Dungeon]]>><</link>>
+<<elseif $mo_machine.time lte 0>>
 	<<link [[继续|Manor Dungeon Machine End]]>><</link>>
 	<br>
 <<else>>
@@ -214,21 +317,11 @@
 <<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>>
 <<if $mo_machine and $mo_machine.breakFreeSuccess gte 4>>
 	绑住你的皮带哐当作响地掉在桌上。<<if $mo_machine_blind>>你扯下口球和眼罩，<</if>>从机器旁边退开。
-	<<unbind>>
 <<else>>
 	机器缓缓停了下来，皮带松开。你从矮桌上坐起来，腿还有些发软。
-	<<unbind>>
 <</if>>
 <br><br>
-<<set _faceItem to ($store.face or []).find(item => item.location is "mo_machine" and !item.type.includes("gag"))>>
-<<set _feetItem to ($store.feet or []).find(item => item.location is "mo_machine" and item.name isnot "ropes")>>
-<<run $store.face = ($store.face or []).filter(x => x.location !== "mo_machine")>>
-<<run $store.feet = ($store.feet or []).filter(x => x.location !== "mo_machine")>>
-<<if _faceItem>><<set $worn.face to clone(_faceItem)>><<else>><<set $worn.face to clone(setup.clothes.face[0])>><</if>>
-<<if _feetItem>><<set $worn.feet to clone(_feetItem)>><<else>><<set $worn.feet to clone(setup.clothes.feet[0])>><</if>>
-<<set $carried.face to clone(setup.clothes.face[0])>>
-<<set $carried.feet to clone(setup.clothes.feet[0])>>
-<<storeon "mo_machine">><<clotheson>>
+<<mo_machine_cleanup>>
 <<if $mo_machine.breakFreeSuccess gte 4>><<else>><<stress -20>><<garousal>><</if>>
 <br><br>
 <<if hasSexStat("promiscuity", 3)>>
@@ -243,6 +336,7 @@
 :: Manor Dungeon Machine High Start [nobr]
 <<set _malf to random(1, 100) <= 2>>
 <<set $mo_machine_hostile to _malf>>
+<<set $mo_machine_vow_guard to !_malf>>
 <<if _malf and $settings.tentaclesEnabled>><<set $mo_machine_tentacles to random(3, 8)>><<else>><<set $mo_machine_tentacles to 0>><</if>>
 <<set $sexstart to 1>>
 <<if _malf>><<set $consensual to 0>><<set $molestationstart to 1>><<else>><<set $consensual to 1>><</if>>
@@ -297,7 +391,7 @@
 <</if>>
 
 :: Manor Dungeon Machine High End [nobr]
-<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<unbind>><<set _faceItem to ($store.face or []).find(item => item.location is "mo_machine" and !item.type.includes("gag"))>><<set _feetItem to ($store.feet or []).find(item => item.location is "mo_machine" and item.name isnot "ropes")>><<run $store.face = ($store.face or []).filter(x => x.location !== "mo_machine")>><<run $store.feet = ($store.feet or []).filter(x => x.location !== "mo_machine")>><<if _faceItem>><<set $worn.face to clone(_faceItem)>><<else>><<set $worn.face to clone(setup.clothes.face[0])>><</if>><<if _feetItem>><<set $worn.feet to clone(_feetItem)>><<else>><<set $worn.feet to clone(setup.clothes.feet[0])>><</if>><<set $carried.face to clone(setup.clothes.face[0])>><<set $carried.feet to clone(setup.clothes.feet[0])>><<storeon "mo_machine">><<clotheson>>
+<<set $location to "avery_mansion">><<set $bus to "avery_dungeon">><<set $outside to 0>><<effects>><<mo_machine_cleanup>>
 <<if $mo_machine_hostile>>
 	最后一声蜂鸣停了。机器的触手缩回底座，皮带松开，你从矮桌上滑到地上。<<trauma 8>><<stress 8>><<ggtrauma>><<ggstress>>
 	<br><br>
@@ -308,7 +402,7 @@
 	这比你预想的要累，但也不算坏。
 <</if>>
 <br><br>
-<<unset $mo_machine>><<unset $mo_machine_hostile>><<unset $mo_machine_tentacles>><<unset $mo_machine_high_round>>
+<<unset $mo_machine>><<unset $mo_machine_hostile>><<unset $mo_machine_tentacles>><<unset $mo_machine_high_round>><<unset $mo_machine_vow_guard>>
 <<link [[继续|Manor Dungeon]]>><</link>>
 <br>
 
