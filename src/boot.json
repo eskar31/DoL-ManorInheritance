@@ -1,6 +1,6 @@
 {
 	"name": "ManorInheritance",
-	"version": "1.1.15",
+	"version": "1.1.16",
 	"styleFileList": [],
 	"scriptFileList": [
 		"game/ManorInheritance/js/mo.js"
@@ -190,7 +190,7 @@
 					"_comment1": "储物柜：取走贝利送来的古董",
 					"passage": "Mansion Wardrobe",
 					"findString": "<<if $wardrobe_residential_alleys gte 2>>\n\t你进入了储物间。",
-					"replace": "<<if $wardrobe_residential_alleys gte 2>>\n\t你进入了储物间。\n\t<<if $mo_antiques_pending>>\n\t\t<<mo_take_antiques>>\n\t\t柜子深处，用布包着的三件古董还靠在柜壁上。\n\t\t<br><br>\n\t<</if>>"
+					"replace": "<<if $wardrobe_residential_alleys gte 2>>\n\t你进入了储物间。\n\t<<if $mo_antiques_pending>>\n\t\t<<mo_take_antiques>>\n\t<</if>>"
 				},
 				{
 					"_comment1": "泳池：应用待换的泳装（参考 Lake Shore 的 wearoutfit）",
@@ -202,7 +202,7 @@
 					"_comment1": "储物柜引入文本：领取贝利送来的古董",
 					"passage": "Residential Mansion Wardrobe Intro",
 					"findString": "<<set $blackmoney += 500>>",
-					"replace": "<<set $blackmoney += 500>>\n<<if $mo_antiques_pending>>\n\t<<mo_take_antiques>>\n\t柜子深处的三件古董——金匕首、金护身符和金面具——也靠在柜壁上。\n\t<br><br>\n<</if>>"
+					"replace": "<<set $blackmoney += 500>>\n<<if $mo_antiques_pending>>\n\t<<mo_take_antiques>>\n<</if>>"
 				},
 				{
 					"_comment1": "庄园主人：弹钢琴的状态效果",

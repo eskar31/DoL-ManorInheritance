@@ -2,7 +2,8 @@
  * Manor Inheritance（庄园继承）— 运行时辅助函数
  * 仅在函数内部访问游戏全局变量（V / setup / Time），脚本加载阶段不触碰游戏状态。
  */
-(function () {
+// ModLoader 会拼接多个模组的脚本，上一段可能没有结尾分号。
+;(function () {
 	"use strict";
 
 	const MO = {};
@@ -63,9 +64,11 @@
 		return [30, 0, 0, -20, -50][MO.dirtOf("bedroom")];
 	};
 	/* 厨房脏乱度 > 2 时，每道菜额外 10 分钟 */
+	MO.inManorKitchen = function () {
+		return MO.isOwner() && V.location === "avery_mansion" && V.bus === "avery_kitchen" && !!V.avery_mansion;
+	};
 	MO.cookPenalty = function () {
-		if (V.mo_state !== "own") return 0;
-		return MO.dirtOf("kitchen") > 2 ? 10 : 0;
+		return MO.inManorKitchen() && MO.dirtOf("kitchen") > 2 ? 10 : 0;
 	};
 
 	MO.ensure = function () {
@@ -122,17 +125,18 @@
 		MO.ensure().clean_until = MO.today() + 6;
 	};
 
+	const cleanerCost = 100000; // £1,000，以便士计
 	MO.canHireCleaner = function () {
-		if (V.mo_state !== "own") return false;
-		if (![6, 7].includes(Time.weekDay)) return false;
+		if (!MO.isOwner() || !V.avery_mansion) return false;
+		if (![7, 1].includes(Time.weekDay)) return false; // 周六、周日
 		if (Time.hour < 6 || Time.hour > 22) return false;
 		const mo = MO.ensure();
 		if (mo.hired_day >= 0 && MO.today() - mo.hired_day < 7) return false;
-		return Number(V.money) >= 1000;
+		return Number(V.money) >= cleanerCost;
 	};
 	MO.hireCleaner = function () {
-		if (Number(V.money) < 1000 || !V.avery_mansion) return false;
-		V.money -= 1000;
+		if (!MO.canHireCleaner()) return false;
+		V.money -= cleanerCost;
 		MO.cleanAll();
 		const mo = MO.ensure();
 		mo.hired_day = MO.today();
@@ -907,31 +911,42 @@
 			return MO.isOwner() || MO.manorGone();
 		});
 
-		(function () {
-			const mac = S.Macro.get("make_recipe");
-			if (!mac || mac.__moWrapped) return;
+		// 菜谱详情会嵌套调用份数按钮，时间只加一次。原版界面和实际制作共用同一计时规则。
+		const timedRecipes = new Set();
+		for (const name of ["kitchenDisplayRecipeDetail", "kitchenDisplayRecipeMake", "make_recipe"]) {
+			const mac = S.Macro.get(name);
+			if (!mac || mac.__moWrapped) continue;
 			const orig = mac.handler;
 			mac.__moWrapped = true;
 			mac.handler = function () {
-				if (!MO.isOwner() || !V.avery_mansion) return orig.apply(this, arguments);
-				const jobs = V.avery_mansion.jobs;
-				const recipe = setup.foodstuff[this.args[0]] && setup.foodstuff[this.args[0]].recipe;
-				const minutes = recipe ? recipe.cook_minutes : null;
-				V.avery_mansion.jobs = [];
-				if (recipe) recipe.cook_minutes = Number(minutes) + MO.cookPenalty();
+				if (!MO.inManorKitchen()) return orig.apply(this, arguments);
+				const cooking = name === "make_recipe";
+				const id = name === "kitchenDisplayRecipeMake" ? V.lastRecipeViewed : this.args[0];
+				const recipe = setup.foodstuff[id]?.recipe;
+				const minutes = recipe?.cook_minutes;
+				const adjust = recipe && !timedRecipes.has(recipe) && MO.cookPenalty();
+				const mansion = V.avery_mansion;
+				const jobs = mansion.jobs;
 				try {
+					if (cooking) mansion.jobs = [];
+					if (adjust) {
+						timedRecipes.add(recipe);
+						recipe.cook_minutes = Number(minutes) + adjust;
+					}
 					return orig.apply(this, arguments);
 				} finally {
-					V.avery_mansion.jobs = jobs;
-					if (recipe) recipe.cook_minutes = minutes;
+					if (cooking) mansion.jobs = jobs;
+					if (adjust) {
+						timedRecipes.delete(recipe);
+						recipe.cook_minutes = minutes;
+					}
 				}
 			};
-		})();
+		}
 
 		wrap("rentmod", function () {
 			if (!MO.debtPaid()) return false;
-			const st = S.settings || window.settings || {};
-			V.rentmoney = Math.floor(Number(V.rentmoney) * Number(st.rentCostModifier || 1));
+			V.rentmoney = Math.floor(Number(V.rentmoney) * Number(V.settings?.rentCostModifier ?? 1));
 			return true;
 		});
 

@@ -280,16 +280,24 @@
 <<widget "mo_take_antiques">>
 	<<if $mo_antiques_pending>>
 		<<set $mo_antiques_pending to false>>
+		<<set _moTaken to []>>
 		<<if $museumAntiques and $museumAntiques.antiques>>
 			<<if $museumAntiques.antiques.antiquegolddagger is "notFound">>
+				<<run _moTaken.push("金匕首")>>
 				<<museumAntiqueStatus "antiquegolddagger" "found">><<wearProp "antique gold dagger">><<set $antiquemoney += 4000>>
 			<</if>>
 			<<if $museumAntiques.antiques.antiquegoldamulet is "notFound">>
+				<<run _moTaken.push("金护身符")>>
 				<<museumAntiqueStatus "antiquegoldamulet" "found">><<wearProp "antique gold amulet">><<set $antiquemoney += 4000>>
 			<</if>>
 			<<if $museumAntiques.antiques.antiquegoldmask is "notFound">>
+				<<run _moTaken.push("金面具")>>
 				<<museumAntiqueStatus "antiquegoldmask" "found">><<wearProp "antique gold mask">><<set $antiquemoney += 12000>>
 			<</if>>
+		<</if>>
+		<<if _moTaken.length gt 0>>
+			你在柜子深处找到了用布包着的<<print _moTaken.join("、")>>。
+			<br><br>
 		<</if>>
 		<<unset $avery_antiques>>
 	<</if>>
@@ -322,13 +330,15 @@
 
 /* 失去庄园（欠债战斗失败，地契被收回） */
 <<widget "mo_lose_deed">>
-	<<run MO.pacifyMansion()>>
-	<<set $mo_state to "lost">>
-	<<set $mo_deed_lost to true>>
-	<<set $money += 10000>>
-	<<if !$wardrobe_residential_alleys or Number($wardrobe_residential_alleys) lt 1>><<set $wardrobe_residential_alleys to 1>><</if>>
-	<<set $mo_antiques_pending to true>>
-	<<run MO.ensure()>>
+	<<if MO.isOwner()>>
+		<<run MO.pacifyMansion()>>
+		<<set $mo_state to "lost">>
+		<<set $mo_deed_lost to true>>
+		<<set $money += 1000000>>
+		<<if !$wardrobe_residential_alleys or Number($wardrobe_residential_alleys) lt 1>><<set $wardrobe_residential_alleys to 1>><</if>>
+		<<set $mo_antiques_pending to true>>
+		<<run MO.ensure()>>
+	<</if>>
 <</widget>>
 
 /* 书房：那本封面有些奇怪的书 */

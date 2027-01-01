@@ -347,13 +347,17 @@
 <br>
 
 :: Manor Hire Cleaners Done [nobr]
-<<effects>><<pass 60>>
-<<run MO.hireCleaner()>>
-<<hope 1>>
-几个孤儿带着水桶和抹布出了门。你看着他们吵吵嚷嚷地走远，忽然觉得孤儿院的大厅比平时亮了一些。
-<br><br>
-<span class="green">接下来一周，庄园各处的脏乱度都不会上升。</span>
-<br><br>
+<<effects>>
+<<if MO.hireCleaner()>>
+	<<pass 60>><<hope 1>>
+	几个孤儿带着水桶和抹布出了门。你看着他们吵吵嚷嚷地走远，忽然觉得孤儿院的大厅比平时亮了一些。
+	<br><br>
+	<span class="green">接下来一周，庄园各处的脏乱度都不会上升。</span>
+	<br><br>
+<<else>>
+	这次没能雇到人。你没有付钱。
+	<br><br>
+<</if>>
 <<link [[回大厅|Orphanage]]>><</link>>
 <br>
 

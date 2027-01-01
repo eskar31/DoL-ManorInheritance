@@ -34,11 +34,11 @@
 <</if>>
 <br><br>
 <<if !$mo_milker_unlocked>>
-	<<if _aware and hasSexStat("promiscuity", 3) and hasSexStat("deviancy", 3)>>
+	<<if hasSexStat("promiscuity", 3) and hasSexStat("deviancy", 3)>>
 		<span class="pink"><<link "你想尝试一下把自己当成奶牛的感觉。 | ???" "Manor Dungeon Milker Bold">><</link>></span>
 		<br>
 	<</if>>
-<<elseif hasSexStat("promiscuity", 2) or hasSexStat("deviancy", 2)>>
+<<elseif hasSexStat("deviancy", 2)>>
 	<<if $settings.breastFeedingEnabled and $milk_amount gte 1>>
 		<<farmicon "milk">><<link [[给自己挤奶 (0:30)|Manor Dungeon Milker Breasts]]>><<pass 30>><</link>><<deviant2>>
 		<br>
@@ -435,6 +435,7 @@
 	<<if Time.isBloodMoon()>>
 		<<set $tentnorth to 0>><<set $tenteast to 0>><<set $tentacleorgasmignore to 0>>
 		<<location "tentworld">><<set $outside to 0>>
+		<<unset $mo_vault_dressed>><<undress "mo_vault">>
 		<<goto "Tentacle Plains">>
 	<<else>>
 		<<goto "Tentacle Forest Entrance">>
@@ -459,6 +460,6 @@
 <<else>>
 	你从紫色的雾气里醒来。金库的地面上散落着你的衣服，像是被谁随手丢在那里。
 	<br><br>
-	<<link [[穿上衣服|Manor Dungeon Vault Wake Plains]]>><<storeon "hookah">><<set $mo_vault_dressed to true>><</link>>
+	<<link [[穿上衣服|Manor Dungeon Vault Wake Plains]]>><<storeon "mo_vault">><<set $mo_vault_dressed to true>><</link>>
 	<br>
 <</if>>
